@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 2/12 completed
+**SIs:** 3/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -22,9 +22,15 @@
   - Verificado só em macOS (arm64), com Docker Desktop.
 
 ### SI-02.3 — Criar a chave da aplicação sem passo manual
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Volume vazio: chave criada. Segunda subida: chave atualizada. As duas com código 0, e uma só chave no banco.
+  - A chave chama as quatro capacidades; modelo fora da lista recebe 403, chave inválida e `/key/generate` recebem 401, sem nenhuma chamada ao provider.
+  - Uma lista de capacidades alterada no gateway volta ao valor do script na execução seguinte.
+  - Trocar `GATEWAY_API_KEY` no `.env` cria uma chave nova, mas não revoga a antiga. Só um volume novo ou a remoção manual a elimina.
+  - Até a SI-02.9, o `env_file` ainda entrega ao `app` todas as variáveis do `.env`, inclusive a master key e a senha do banco do gateway.
+  - Suíte 16/16, com `app/` igual à `v1-coupled`.
 
 ### SI-02.4 — Migrar o piloto: `classification`
 - **Status:** pending
