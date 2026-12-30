@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 5/12 completed
+**SIs:** 6/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -49,9 +49,12 @@
   - Medição e revisão 1 escritas em `docs/refactoring-plan.md`. O usuário aprovou a revisão em 2026-12-31.
 
 ### SI-02.6 — Migrar `extraction`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 7 unitários (4 novos) e 16/16 na suíte de caracterização
+- **Observations:**
+  - `TK-00002`, com nota fiscal 530720 e pedido #605065: `order_number` igual a `#605065`, com uma linha `extract` em `gpt-fake-large`.
+  - OpenAI em `error_500`: HTTP 500 em 5,1 s, com 3 chamadas ao provider.
+  - Métrica: `extraction` em I = 0,50 e D = 0,50; `llm` com 2 dependentes e D 0,67; `config` e `schemas` com D 1,00.
 
 ### SI-02.7 — Migrar `suggestion`
 - **Status:** pending

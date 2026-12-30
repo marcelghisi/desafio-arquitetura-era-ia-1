@@ -13,12 +13,6 @@ class ReplySuggestion(BaseModel):
     suggestion: str
 
 
-class OrderData(BaseModel):
-    ticket_id: str
-    order_number: str | None
-    product: str | None
-
-
 class PeriodInput(BaseModel):
     start: date
     end: date
