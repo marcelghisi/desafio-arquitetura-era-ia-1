@@ -1,0 +1,128 @@
+specification {
+  element actor {
+    style { shape person }
+  }
+  element system
+  element service
+  element module {
+    style { shape component }
+  }
+  element api {
+    style { color muted }
+  }
+  element datastore {
+    style { shape storage }
+  }
+
+  relationship imports {
+    line solid
+  }
+  relationship http {
+    line dashed
+    color amber
+  }
+}
+
+model {
+  atendimento = actor 'Atendimento' {
+    description 'Usa as quatro features de IA do helpdesk'
+  }
+
+  helpdesk = system 'Helpdesk' {
+    description 'Estado da tag v1-coupled, antes do AI Gateway'
+
+    edge = service 'edge' {
+      technology 'nginx 1.27'
+      description 'Porta de entrada, localhost:8000. Encerra com 504 após 30 s sem receber bytes'
+    }
+
+    app = service 'app' {
+      technology 'Python 3.12, FastAPI'
+      description 'Processo único e síncrono, porta 8080. Guarda as chaves dos dois providers'
+
+      main = module 'main' {
+        description 'Rotas HTTP'
+      }
+      classification = module 'classification' {
+        description 'F1: categoria e prioridade'
+      }
+      suggestion = module 'suggestion' {
+        description 'F2: sugestão de resposta, sem streaming'
+      }
+      report = module 'report' {
+        description 'F3: tópicos do período, lotes de 150 tickets em série'
+      }
+      extraction = module 'extraction' {
+        description 'F4: número do pedido e produto'
+      }
+      llm = module 'llm' {
+        technology 'SDKs openai e anthropic'
+        description 'Um cliente por provider, com timeout e retry padrão dos SDKs, sem fallback'
+        style { color red }
+      }
+      config = module 'config' {
+        description 'Chaves, URLs e modelos físicos fixos no código'
+        style { color red }
+      }
+      schemas = module 'schemas' {
+        description 'Contratos de entrada e saída (Pydantic)'
+      }
+      tickets = module 'tickets' {
+        description 'Filtra os tickets por período'
+      }
+    }
+
+    data = datastore 'tickets.jsonl' {
+      technology 'Arquivo montado como somente leitura'
+      description 'Histórico de tickets em /data'
+    }
+  }
+
+  provider = system 'provider-fake' {
+    technology 'FastAPI, porta 8090'
+    description 'Simula os dois providers de LLM e registra tudo em /admin/calls'
+
+    openai = api 'API OpenAI' {
+      technology 'Chat Completions'
+      description 'Atende a v1 com gpt-fake-large'
+    }
+    anthropic = api 'API Anthropic' {
+      technology 'Messages'
+      description 'Atende a v1 com claude-fake-large'
+    }
+  }
+
+  atendimento -[http]-> helpdesk.edge 'usa'
+  helpdesk.edge -[http]-> helpdesk.app.main 'encaminha'
+
+  // Imports entre os módulos de app/helpdesk
+  helpdesk.app.main -[imports]-> helpdesk.app.classification
+  helpdesk.app.main -[imports]-> helpdesk.app.suggestion
+  helpdesk.app.main -[imports]-> helpdesk.app.report
+  helpdesk.app.main -[imports]-> helpdesk.app.extraction
+  helpdesk.app.main -[imports]-> helpdesk.app.schemas
+
+  helpdesk.app.classification -[imports]-> helpdesk.app.llm
+  helpdesk.app.classification -[imports]-> helpdesk.app.config
+  helpdesk.app.classification -[imports]-> helpdesk.app.schemas
+
+  helpdesk.app.suggestion -[imports]-> helpdesk.app.llm
+  helpdesk.app.suggestion -[imports]-> helpdesk.app.config
+  helpdesk.app.suggestion -[imports]-> helpdesk.app.schemas
+
+  helpdesk.app.report -[imports]-> helpdesk.app.llm
+  helpdesk.app.report -[imports]-> helpdesk.app.config
+  helpdesk.app.report -[imports]-> helpdesk.app.schemas
+  helpdesk.app.report -[imports]-> helpdesk.app.tickets
+
+  helpdesk.app.extraction -[imports]-> helpdesk.app.llm
+  helpdesk.app.extraction -[imports]-> helpdesk.app.config
+  helpdesk.app.extraction -[imports]-> helpdesk.app.schemas
+
+  helpdesk.app.llm -[imports]-> helpdesk.app.config
+  helpdesk.app.tickets -[imports]-> helpdesk.app.config
+
+  helpdesk.app.tickets -> helpdesk.data 'lê'
+  helpdesk.app.llm -[http]-> provider.openai 'F1 e F4'
+  helpdesk.app.llm -[http]-> provider.anthropic 'F2 e F3'
+}
