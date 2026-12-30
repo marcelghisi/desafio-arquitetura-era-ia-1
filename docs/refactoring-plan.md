@@ -78,6 +78,7 @@ A métrica intermediária fica só nas tabelas deste plano. `metrics/results/` g
 | Data | Etapa | Suíte | Testes intactos | Zona de dor | Modelo por feature | Tentativas em `error_500` | Veredito |
 |---|---|---|---|---|---|---|---|
 | 2026-12-30 | Linha de base, `v1-coupled` | 16/16 | sim | `config`, `llm`, `schemas` | `classification` e `extraction`: `gpt-fake-large`; `suggestion` e `report`: `claude-fake-large` | 3 nas quatro, com 500 em 1,2 a 1,4 s | referência |
+| 2026-12-31 | Piloto, `classification` | 16/16 | sim | `config`, `llm`, `schemas` | `classification`: `gpt-fake-large`, pelo gateway; as outras três, sem mudança | 3 nas quatro, com 500 em 4,4 s na `classification` e em 1,3 a 1,4 s nas outras | aprovado |
 
 O tempo até o erro deve subir para cerca de 5 s quando os retries passarem para o gateway, segundo o protótipo. A resposta continua a mesma; o tempo real entra nesta tabela.
 
@@ -104,3 +105,4 @@ A refatoração é feita com o Claude Code, um passo do [plano da fase](phases/p
 
 | Etapa | Entregue ao agente | Aceito ou rejeitado, e por quê |
 |---|---|---|
+| Piloto, `classification` | Passo SI-02.4: criar `ports` e `gateway` e migrar só a F1, sem tocar nas outras features nem nos testes da suíte | Aceito. Mesmo corpo da v1 para o `TK-00042`, suíte em 16/16, modelo large e 3 tentativas. Com o gateway parado, só a F1 devolve 500. A zona de dor não diminuiu, o que se avalia na medição do piloto |

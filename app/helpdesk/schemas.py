@@ -8,12 +8,6 @@ class TicketInput(BaseModel):
     text: str = Field(min_length=1)
 
 
-class Classification(BaseModel):
-    ticket_id: str
-    category: str
-    priority: str
-
-
 class ReplySuggestion(BaseModel):
     ticket_id: str
     suggestion: str

@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 3/12 completed
+**SIs:** 4/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -33,9 +33,14 @@
   - Suíte 16/16, com `app/` igual à `v1-coupled`.
 
 ### SI-02.4 — Migrar o piloto: `classification`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 3 unitários e 16/16 na suíte de caracterização
+- **Observations:**
+  - `TK-00042` com o mesmo corpo da v1, byte a byte, e uma linha `classify` em `gpt-fake-large`.
+  - OpenAI em `error_500`: HTTP 500 em 4,4 s, com 3 chamadas ao provider. Gateway parado: F1 com 500 imediato e as outras três com 200.
+  - Métrica: `config` (D 1,00), `schemas` (D 1,00) e `llm` (D 0,75) continuam na zona de dor; `classification` e `gateway` ficam em I = 0,50.
+  - `config.CLASSIFICATION_MODEL` ficou sem uso; sai com o arquivo na SI-02.9.
+  - `ports.TicketSource` ainda não tem quem o use; entra em uso na SI-02.8.
 
 ### SI-02.5 — Medir o piloto e revisar o plano (parada humana)
 - **Status:** pending
