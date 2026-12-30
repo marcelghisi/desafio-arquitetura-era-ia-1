@@ -221,3 +221,33 @@ Quem já tem o [uv](https://docs.astral.sh/uv/) pode rodar a mesma suíte sem co
 ```bash
 uv run --no-project --python 3.12 --with-requirements tests/characterization/requirements.txt pytest -p no:cacheprovider tests/characterization
 ```
+
+### Métrica de acoplamento
+
+O script mede qualquer versão do código. Para medir uma tag, use um checkout dela em uma pasta à parte. Só exige Python 3.12 ou mais novo, sem instalar nada:
+
+```bash
+git worktree add ../v1 v1-coupled
+python3 metrics/coupling.py ../v1/app/helpdesk --name v1-coupled
+git worktree remove ../v1
+```
+
+Quem só tem Docker troca a segunda linha por:
+
+```bash
+docker run --rm -v "$PWD:/repo" -v "$PWD/../v1:/v1:ro" -w /repo python:3.12-slim python metrics/coupling.py /v1/app/helpdesk --name v1-coupled
+```
+
+O resultado fica em `metrics/results/`: a tabela em [CSV](metrics/results/v1-coupled.csv) e o [gráfico A × I](metrics/results/v1-coupled.svg). Repetir a medição da mesma tag gera arquivos idênticos. Um aviso no terminal indica import que passa por um `__init__.py` e não foi contado.
+
+Os testes do script rodam com `python3 -m unittest discover -s metrics/tests`.
+
+### Comparação dos modelos large e mini
+
+Com o ambiente no ar, em cerca de um minuto:
+
+```bash
+python3 metrics/compare_models.py
+```
+
+O resultado fica em [docs/evidence/large-vs-mini.md](docs/evidence/large-vs-mini.md).

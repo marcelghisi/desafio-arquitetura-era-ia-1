@@ -1,7 +1,7 @@
 # phase-01-linha-de-base — Progress
 
-**Status:** in_progress
-**SIs:** 6/10 completed
+**Status:** completed
+**SIs:** 10/10 completed
 
 ### SI-01.1 — Registrar as dores do relatório e da sugestão
 - **Status:** completed
@@ -51,21 +51,33 @@
   - Prova de detecção em 3 cópias fora do repositório: uma letra na sugestão, os exemplos de um tema e uma contagem.
 
 ### SI-01.7 — Marcar a tag `v1-coupled` (parada humana)
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 16 passing (suíte completa, ambiente recriado do zero)
+- **Observations:**
+  - Commit e tag anotada `v1-coupled` criados com aprovação do usuário; publicação no fork ainda pendente.
+  - `tests/characterization/` congelada até a `v2-decoupled`.
 
 ### SI-01.8 — Calcular a métrica de acoplamento
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 26 passing
+- **Observations:**
+  - Testes passam no Python 3.12 (contêiner) e no 3.15 (máquina local).
+  - Prova de detecção com 9 alterações no script, em cópias; uma escapou (módulo que importa a si mesmo) e ganhou teste próprio.
+  - Medição da v1, sem gravar arquivo, igual à tabela do `project-plan.md` nos 9 componentes.
+  - `metrics/tests/support.py`, com o apoio comum dos testes, não estava listado no plano.
 
 ### SI-01.9 — Gerar o gráfico A × I
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 37 passing (suíte de `metrics/`; 11 desta SI)
+- **Observations:**
+  - Layout medido no Chrome com os dados da v1 e com um exemplo de 14 componentes: sem rótulo sobreposto, cortado ou em cima da reta.
+  - O agente não conseguiu ver a imagem nesta sessão; o usuário abriu o gráfico e confirmou `config`, `schemas` e `llm` na zona de dor.
+  - Prova de detecção com 7 alterações em cópias; todas foram detectadas.
 
 ### SI-01.10 — Medir e versionar a `v1-coupled`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - CSV igual à tabela do `project-plan.md` nos 9 componentes, sem aviso de import por `__init__.py`.
+  - Comandos extraídos do README e executados: duas vezes com o Python local e uma com `python:3.12-slim`; arquivos idênticos nas três.
+  - Worktree `../v1` removido.
