@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 6/12 completed
+**SIs:** 7/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -57,9 +57,12 @@
   - Métrica: `extraction` em I = 0,50 e D = 0,50; `llm` com 2 dependentes e D 0,67; `config` e `schemas` com D 1,00.
 
 ### SI-02.7 — Migrar `suggestion`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 16/16 na suíte de caracterização; os 7 unitários continuam passando
+- **Observations:**
+  - `TK-00042` com a resposta igual à da v1, byte a byte (2.586 bytes), e uma linha `suggest` em `claude-fake-large`, com `stream: false`.
+  - Anthropic em `error_500`: HTTP 500 em 4,4 s, com 3 chamadas ao provider.
+  - Métrica: `suggestion` em I = 0,50 e D = 0,50; `llm` com um dependente, no limite e fora da zona de dor; `config` e `schemas` com D 1,00.
 
 ### SI-02.8 — Migrar `report` e `tickets`
 - **Status:** pending

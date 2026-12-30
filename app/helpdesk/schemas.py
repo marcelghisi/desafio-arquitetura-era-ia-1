@@ -8,11 +8,6 @@ class TicketInput(BaseModel):
     text: str = Field(min_length=1)
 
 
-class ReplySuggestion(BaseModel):
-    ticket_id: str
-    suggestion: str
-
-
 class PeriodInput(BaseModel):
     start: date
     end: date

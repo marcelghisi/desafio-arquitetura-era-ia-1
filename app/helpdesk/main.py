@@ -6,7 +6,8 @@ from . import classification, extraction, report, suggestion
 from .classification import Classification
 from .extraction import OrderData
 from .gateway import Gateway
-from .schemas import PeriodInput, ReplySuggestion, TicketInput, TopicsReport
+from .schemas import PeriodInput, TicketInput, TopicsReport
+from .suggestion import ReplySuggestion
 
 app = FastAPI(title="Helpdesk")
 model = Gateway(os.environ["GATEWAY_BASE_URL"], os.environ["GATEWAY_API_KEY"])
@@ -24,7 +25,7 @@ def classify_ticket(ticket: TicketInput) -> Classification:
 
 @app.post("/tickets/reply-suggestion")
 def suggest_reply(ticket: TicketInput) -> ReplySuggestion:
-    return suggestion.suggest(ticket)
+    return suggestion.suggest(model, ticket.ticket_id, ticket.text)
 
 
 @app.post("/tickets/extraction")

@@ -1,7 +1,15 @@
-from . import config, llm
-from .schemas import ReplySuggestion, TicketInput
+from pydantic import BaseModel
+
+from .ports import LanguageModel
+
+CAPABILITY = "reply-suggestion"
 
 
-def suggest(ticket: TicketInput) -> ReplySuggestion:
-    text = llm.call_anthropic(config.SUGGESTION_MODEL, "suggest", ticket.text)
-    return ReplySuggestion(ticket_id=ticket.ticket_id, suggestion=text)
+class ReplySuggestion(BaseModel):
+    ticket_id: str
+    suggestion: str
+
+
+def suggest(model: LanguageModel, ticket_id: str, text: str) -> ReplySuggestion:
+    suggestion = model.complete(CAPABILITY, "suggest", text)
+    return ReplySuggestion(ticket_id=ticket_id, suggestion=suggestion)
