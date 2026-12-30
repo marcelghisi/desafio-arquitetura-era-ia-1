@@ -7,6 +7,9 @@ specification {
   element module {
     style { shape component }
   }
+  element function {
+    style { color red }
+  }
   element api {
     style { color muted }
   }
@@ -16,6 +19,10 @@ specification {
 
   relationship imports {
     line solid
+  }
+  relationship calls {
+    line solid
+    color red
   }
   relationship http {
     line dashed
@@ -57,8 +64,17 @@ model {
       }
       llm = module 'llm' {
         technology 'SDKs openai e anthropic'
-        description 'Um cliente por provider, com timeout e retry padrão dos SDKs, sem fallback'
+        description 'Dois SDKs no mesmo arquivo, sem abstração comum: a feature escolhe o provider. Timeout e retry padrão, sem fallback'
         style { color red }
+
+        call_openai = function 'call_openai' {
+          technology 'SDK openai'
+          description 'Formato Chat Completions'
+        }
+        call_anthropic = function 'call_anthropic' {
+          technology 'SDK anthropic'
+          description 'Formato Messages'
+        }
       }
       config = module 'config' {
         description 'Chaves, URLs e modelos físicos fixos no código'
@@ -123,6 +139,12 @@ model {
   helpdesk.app.tickets -[imports]-> helpdesk.app.config
 
   helpdesk.app.tickets -> helpdesk.data 'lê'
-  helpdesk.app.llm -[http]-> provider.openai 'F1 e F4'
-  helpdesk.app.llm -[http]-> provider.anthropic 'F2 e F3'
+  helpdesk.app.llm.call_openai -[http]-> provider.openai 'F1 e F4'
+  helpdesk.app.llm.call_anthropic -[http]-> provider.anthropic 'F2 e F3'
+
+  // Cada feature escolhe o provider e o modelo físico
+  helpdesk.app.classification -[calls]-> helpdesk.app.llm.call_openai 'gpt-fake-large'
+  helpdesk.app.extraction -[calls]-> helpdesk.app.llm.call_openai 'gpt-fake-large'
+  helpdesk.app.suggestion -[calls]-> helpdesk.app.llm.call_anthropic 'claude-fake-large'
+  helpdesk.app.report -[calls]-> helpdesk.app.llm.call_anthropic 'claude-fake-large'
 }
