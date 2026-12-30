@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="760" viewBox="0 0 780 760" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<rect width="780" height="760" fill="#ffffff"/>
+<text x="80.0" y="32.0" fill="#191919" font-size="18" font-weight="600">Acoplamento dos componentes: v1-coupled</text>
+<circle cx="86.0" cy="58.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="98.0" y="62.0" fill="#666666" font-size="13">fora da zona de dor</text>
+<path d="M256.0 50.0L264.0 58.0L256.0 66.0L248.0 58.0Z" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
+<text x="270.0" y="62.0" fill="#666666" font-size="13">na zona de dor</text>
+<path id="pain-zone" d="M80.0 700.0L380.0 700.0L80.0 400.0Z" fill="#dc3c3d" fill-opacity="0.08"/>
+<line x1="80.0" y1="100.0" x2="80.0" y2="700.0" stroke="#c2c2c2" stroke-width="1"/>
+<line x1="80.0" y1="700.0" x2="680.0" y2="700.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="80.0" y="724.0" fill="#666666" font-size="13" text-anchor="middle">0,00</text>
+<text x="66.0" y="704.0" fill="#666666" font-size="13" text-anchor="end">0,00</text>
+<line x1="230.0" y1="100.0" x2="230.0" y2="700.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="80.0" y1="550.0" x2="680.0" y2="550.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="230.0" y="724.0" fill="#666666" font-size="13" text-anchor="middle">0,25</text>
+<text x="66.0" y="554.0" fill="#666666" font-size="13" text-anchor="end">0,25</text>
+<line x1="380.0" y1="100.0" x2="380.0" y2="700.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="80.0" y1="400.0" x2="680.0" y2="400.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="380.0" y="724.0" fill="#666666" font-size="13" text-anchor="middle">0,50</text>
+<text x="66.0" y="404.0" fill="#666666" font-size="13" text-anchor="end">0,50</text>
+<line x1="530.0" y1="100.0" x2="530.0" y2="700.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="80.0" y1="250.0" x2="680.0" y2="250.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="530.0" y="724.0" fill="#666666" font-size="13" text-anchor="middle">0,75</text>
+<text x="66.0" y="254.0" fill="#666666" font-size="13" text-anchor="end">0,75</text>
+<line x1="680.0" y1="100.0" x2="680.0" y2="700.0" stroke="#e7e7e7" stroke-width="1"/>
+<line x1="80.0" y1="100.0" x2="680.0" y2="100.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="680.0" y="724.0" fill="#666666" font-size="13" text-anchor="middle">1,00</text>
+<text x="66.0" y="104.0" fill="#666666" font-size="13" text-anchor="end">1,00</text>
+<text x="380.0" y="748.0" fill="#191919" font-size="13" text-anchor="middle">I (instabilidade)</text>
+<text x="24.0" y="400.0" fill="#191919" font-size="13" text-anchor="middle" transform="rotate(-90 24 400.0)">A (abstração)</text>
+<line x1="80.0" y1="100.0" x2="680.0" y2="700.0" stroke="#191919" stroke-width="2" id="main-sequence"/>
+<text x="390.0" y="392.0" fill="#191919" font-size="13" text-anchor="middle" transform="rotate(45 390.0 392.0)">Main Sequence: A + I = 1</text>
+<text x="92.0" y="440.0" fill="#666666" font-size="13">zona de dor</text>
+<g class="point">
+<title>config, schemas: I = 0.00, A = 0.00, D = 1.00</title>
+<line x1="80.0" y1="700.0" x2="92.0" y2="688.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M80.0 692.0L88.0 700.0L80.0 708.0L72.0 700.0Z" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
+<text x="92.0" y="668.0" fill="#191919" font-size="13" text-anchor="start">config</text>
+<text x="92.0" y="684.0" fill="#191919" font-size="13" text-anchor="start">schemas</text>
+</g>
+<g class="point">
+<title>llm: I = 0.20, A = 0.00, D = 0.80</title>
+<line x1="200.0" y1="700.0" x2="212.0" y2="688.0" stroke="#c2c2c2" stroke-width="1"/>
+<path d="M200.0 692.0L208.0 700.0L200.0 708.0L192.0 700.0Z" fill="#dc3c3d" stroke="#ffffff" stroke-width="2"/>
+<text x="212.0" y="684.0" fill="#191919" font-size="13" text-anchor="start">llm</text>
+</g>
+<g class="point">
+<title>tickets: I = 0.50, A = 0.00, D = 0.50</title>
+<line x1="380.0" y1="700.0" x2="392.0" y2="688.0" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="380.0" cy="700.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="392.0" y="684.0" fill="#191919" font-size="13" text-anchor="start">tickets</text>
+</g>
+<g class="point">
+<title>classification, extraction, suggestion: I = 0.75, A = 0.00, D = 0.25</title>
+<line x1="530.0" y1="700.0" x2="530.0" y2="688.0" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="530.0" cy="700.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="530.0" y="652.0" fill="#191919" font-size="13" text-anchor="middle">classification</text>
+<text x="530.0" y="668.0" fill="#191919" font-size="13" text-anchor="middle">extraction</text>
+<text x="530.0" y="684.0" fill="#191919" font-size="13" text-anchor="middle">suggestion</text>
+</g>
+<g class="point">
+<title>report: I = 0.80, A = 0.00, D = 0.20</title>
+<line x1="560.0" y1="700.0" x2="584.0" y2="676.0" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="560.0" cy="700.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="584.0" y="672.0" fill="#191919" font-size="13" text-anchor="start">report</text>
+</g>
+<g class="point">
+<title>main: I = 1.00, A = 0.00, D = 0.00</title>
+<line x1="680.0" y1="700.0" x2="692.0" y2="688.0" stroke="#c2c2c2" stroke-width="1"/>
+<circle cx="680.0" cy="700.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="692.0" y="684.0" fill="#191919" font-size="13" text-anchor="start">main</text>
+</g>
+</svg>

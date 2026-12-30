@@ -1,0 +1,142 @@
+{
+  "start": "2026-08-18",
+  "end": "2026-08-18",
+  "total_tickets": 157,
+  "topics": [
+    {
+      "topic": "Atraso na entrega",
+      "count": 30,
+      "examples": [
+        "TK-02717",
+        "TK-02724",
+        "TK-02735"
+      ]
+    },
+    {
+      "topic": "Arrependimento de compra",
+      "count": 19,
+      "examples": [
+        "TK-02718",
+        "TK-02730",
+        "TK-02747"
+      ]
+    },
+    {
+      "topic": "Pedido extraviado",
+      "count": 14,
+      "examples": [
+        "TK-02716",
+        "TK-02741",
+        "TK-02742"
+      ]
+    },
+    {
+      "topic": "Defeito de fabricação",
+      "count": 12,
+      "examples": [
+        "TK-02719",
+        "TK-02723",
+        "TK-02744"
+      ]
+    },
+    {
+      "topic": "Pix não reconhecido",
+      "count": 12,
+      "examples": [
+        "TK-02720",
+        "TK-02727",
+        "TK-02728"
+      ]
+    },
+    {
+      "topic": "Problema no rastreio",
+      "count": 11,
+      "examples": [
+        "TK-02722",
+        "TK-02733",
+        "TK-02749"
+      ]
+    },
+    {
+      "topic": "Troca por tamanho",
+      "count": 11,
+      "examples": [
+        "TK-02740",
+        "TK-02762",
+        "TK-02763"
+      ]
+    },
+    {
+      "topic": "Estorno pendente",
+      "count": 10,
+      "examples": [
+        "TK-02721",
+        "TK-02729",
+        "TK-02760"
+      ]
+    },
+    {
+      "topic": "Produto danificado",
+      "count": 9,
+      "examples": [
+        "TK-02748",
+        "TK-02756",
+        "TK-02757"
+      ]
+    },
+    {
+      "topic": "Problema com boleto",
+      "count": 7,
+      "examples": [
+        "TK-02725",
+        "TK-02731",
+        "TK-02755"
+      ]
+    },
+    {
+      "topic": "Cobrança duplicada",
+      "count": 5,
+      "examples": [
+        "TK-02734",
+        "TK-02783",
+        "TK-02822"
+      ]
+    },
+    {
+      "topic": "Cupom de desconto",
+      "count": 5,
+      "examples": [
+        "TK-02745",
+        "TK-02774",
+        "TK-02790"
+      ]
+    },
+    {
+      "topic": "Produto não liga",
+      "count": 5,
+      "examples": [
+        "TK-02726",
+        "TK-02764",
+        "TK-02772"
+      ]
+    },
+    {
+      "topic": "Acesso à conta",
+      "count": 4,
+      "examples": [
+        "TK-02752",
+        "TK-02799",
+        "TK-02857"
+      ]
+    },
+    {
+      "topic": "Outros assuntos",
+      "count": 3,
+      "examples": [
+        "TK-02801",
+        "TK-02805",
+        "TK-02866"
+      ]
+    }
+  ]
+}
