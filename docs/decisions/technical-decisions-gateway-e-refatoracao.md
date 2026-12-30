@@ -86,6 +86,7 @@ O context7 não estava disponível. Versões e avisos vêm do GitHub; o comporta
 **Recommendation:** Option A — é a única das duas testadas que sobe sem depender de um site externo, restrição explícita do enunciado. O custo é o Postgres, tratado na TD-05. Vale definir `LITELLM_LOCAL_MODEL_COST_MAP=True` para nem tentar o download da tabela de preços.
 
 **Decision:** A — LiteLLM Proxy `v1.108.36`
+**Libraries:** litellm
 
 ---
 
@@ -179,6 +180,7 @@ O context7 não estava disponível. Versões e avisos vêm do GitHub; o comporta
 **Recommendation:** Option A — preserva o número de tentativas e já deixa a resiliência onde a fase 03 vai configurá-la. O timeout explícito continua na fase 03. O pacote `anthropic` sai do `requirements.txt`.
 
 **Decision:** A — SDK da OpenAI para tudo, com 2 retries só no gateway
+**Libraries:** openai
 
 ---
 
@@ -241,6 +243,9 @@ O context7 não estava disponível. Versões e avisos vêm do GitHub; o comporta
 **Recommendation:** Option A — tem o ciclo mais curto. O risco do formato da Anthropic já caiu, porque a suíte passou no protótipo. Critério de pronto: nenhum componente na zona de dor, só `main` importando `gateway`, e 16 de 16 na suíte. No protótipo, `config` e `schemas` continuaram com D 1,00 depois do piloto. É preciso medir de novo no piloto real; se o resultado se repetir, ele sustenta uma revisão: de "reduzir quem depende deles" para "dissolvê-los".
 
 **Decision:** A — `classification`
+
+**Revisions:**
+- 2026-12-30 — O critério de pronto passa a incluir a conferência em `/admin/calls`, para cada feature migrada: o modelo large e, com o provider em `error_500`, 3 tentativas. Rationale: a suíte não detecta nem um mini na F1 e na F3, nem um número diferente de tentativas.
 
 ---
 
