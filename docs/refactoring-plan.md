@@ -1,0 +1,106 @@
+# Plano de refatoração: da `v1-coupled` à `v2-decoupled`
+
+O objetivo é inverter a dependência dos providers sem mudar o comportamento externo. Hoje cada feature escolhe o provider e o modelo físico. No fim, cada uma pede uma capacidade lógica a uma abstração, e um único componente chama o gateway.
+
+As decisões que sustentam este plano estão em [technical-decisions-gateway-e-refatoracao.md](decisions/technical-decisions-gateway-e-refatoracao.md).
+
+## Ponto de partida
+
+Medição da `v1-coupled`, em [metrics/results/v1-coupled.csv](../metrics/results/v1-coupled.csv). Um componente está na zona de dor quando tem A < 0,5, I < 0,5 e D ≥ 0,5.
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `config` | 6 | 0 | 0,00 | 0,00 | 1,00 | sim |
+| `schemas` | 5 | 0 | 0,00 | 0,00 | 1,00 | sim |
+| `llm` | 4 | 1 | 0,20 | 0,00 | 0,80 | sim |
+| `tickets` | 1 | 1 | 0,50 | 0,00 | 0,50 | não, no limite |
+| `classification` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `extraction` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `suggestion` | 1 | 3 | 0,75 | 0,00 | 0,25 | não |
+| `report` | 1 | 4 | 0,80 | 0,00 | 0,20 | não |
+| `main` | 0 | 5 | 1,00 | 0,00 | 0,00 | não |
+
+## Componentes-alvo e estratégia
+
+| Componente | Estratégia | O que muda |
+|---|---|---|
+| `ports` (novo) | Aumentar A | Só protocolos: o modelo de linguagem e a fonte de tickets. É o componente de que muitos dependem, então precisa ser abstrato |
+| `gateway` (novo) | Inverter a dependência | Implementa o protocolo do modelo e é o único que chama o AI Gateway. Só o `main` o importa |
+| `classification`, `extraction`, `suggestion`, `report` | Inverter a dependência | Recebem o protocolo, pedem uma capacidade lógica e não conhecem provider nem modelo |
+| `tickets` | Inverter a dependência | Implementa o protocolo da fonte de tickets; o `report` deixa de importá-lo |
+| `llm` | Eliminar | Seu papel passa para `gateway`, atrás da abstração |
+| `config` | Reduzir Ca | Cada feature guarda o que é só dela; o ambiente é lido no `main` |
+| `schemas` | Reduzir Ca | Cada feature guarda o próprio formato de saída |
+| `main` | Mantém | Continua como ponto de composição: monta os objetos e os entrega às features |
+
+**Hipótese a testar.** "Reduzir Ca" de `config` e `schemas` é o ponto de partida, mas há motivo para duvidar dela. Um protótipo descartável, feito na pesquisa desta fase, indicou que os dois continuam com D = 1,00 depois do piloto. A razão está na fórmula: sem dependências de saída, I é 0 enquanto existir um único dependente. O piloto real confirma ou desmente isso, e a revisão registra o que ele medir.
+
+## Ordem
+
+1. Gateway mínimo no compose, sem que a aplicação o use.
+2. **Piloto: `classification`.** Responde em cerca de 1 s e exercita o caminho todo, com leitura e validação de JSON.
+3. Medição do piloto e revisão deste plano. A migração só continua depois de aprovação humana.
+4. `extraction`.
+5. `suggestion`, a primeira a trocar o formato da Anthropic pelo da OpenAI.
+6. `report`, junto com `tickets`.
+7. Remoção de `llm`, `config` e `schemas`.
+
+Um componente por vez. O próximo só começa com a verificação padrão do anterior aprovada.
+
+## Critério de pronto
+
+- Nenhum componente na zona de dor.
+- Só `main` importa `gateway`.
+- A verificação padrão está aprovada nas quatro features.
+
+**O D das features vai subir, e isso não é regressão.** Elas passam de 0,25 (0,20 no `report`) para cerca de 0,50, porque trocam várias dependências concretas por uma só, abstrata. Com menos dependências de saída, I cai; como elas continuam concretas, D sobe. O ganho aparece em de quem elas dependem. Por isso "D diminui em todos os componentes" não serve como critério: reprovaria a solução correta.
+
+**Cuidado com o limite.** Com I = 0,50, uma feature, `tickets` ou `gateway` fica na borda da zona de dor. Um segundo módulo que os importe derruba I para 0,33 e os coloca dentro dela. Só `main` pode importá-los.
+
+## Verificação padrão
+
+Feita depois de cada componente migrado. Um item reprovado rejeita o trabalho, e a rejeição também é registrada.
+
+| # | O que confere | Como | Aprova quando |
+|---|---|---|---|
+| 1 | Comportamento externo | `docker compose -f tests/characterization/compose.yaml run --rm characterization` | 16 de 16 |
+| 2 | Testes intactos | `git diff v1-coupled -- tests/characterization` | sem diferença |
+| 3 | Acoplamento | `metrics/coupling.py` sobre `app/helpdesk` | valores registrados e coerentes com a estratégia do componente |
+| 4 | Modelo usado | uma chamada à feature e `GET /admin/calls` | só o modelo large da feature |
+| 5 | Tentativas | o mesmo, com o provider em `error_500` | 3 chamadas ao provider e HTTP 500 |
+
+Os itens 4 e 5 existem porque a suíte não os cobre: ela não distingue o mini do large na classificação nem no relatório, e não testa falha do provider. Antes e depois de cada cenário de falha, `POST /admin/reset`.
+
+A métrica intermediária fica só nas tabelas deste plano. `metrics/results/` guarda apenas as três medições oficiais: `v1-coupled`, `v2-decoupled` e `main`.
+
+## Registro das verificações
+
+| Data | Etapa | Suíte | Testes intactos | Zona de dor | Modelo por feature | Tentativas em `error_500` | Veredito |
+|---|---|---|---|---|---|---|---|
+| 2026-12-30 | Linha de base, `v1-coupled` | 16/16 | sim | `config`, `llm`, `schemas` | `classification` e `extraction`: `gpt-fake-large`; `suggestion` e `report`: `claude-fake-large` | 3 nas quatro, com 500 em 1,2 a 1,4 s | referência |
+
+O tempo até o erro deve subir para cerca de 5 s quando os retries passarem para o gateway, segundo o protótipo. A resposta continua a mesma; o tempo real entra nesta tabela.
+
+## Medição do piloto
+
+Preenchida depois da migração de `classification`.
+
+## Revisões do plano
+
+Nenhuma até agora.
+
+## Handoff para o agente de IA
+
+A refatoração é feita com o Claude Code, um passo do [plano da fase](phases/phase-02-gateway-e-refatoracao/phase-02-gateway-e-refatoracao.md) por vez.
+
+**O que o agente recebe em cada passo**
+- As decisões já tomadas por uma pessoa. O agente não escolhe arquitetura.
+- O passo do plano, com ações, dependências e critérios de aceite.
+- As restrições: `tests/characterization/`, `provider-fake/`, `edge/` e `data/` não mudam, e nenhum import ou classe é criado só para mexer no número da métrica.
+
+**Quem julga o resultado.** Os juízes são a verificação padrão, não a opinião do agente sobre o próprio trabalho. A pessoa aprova a revisão do plano depois do piloto e a criação da tag.
+
+**O que foi entregue e o que os juízes disseram**
+
+| Etapa | Entregue ao agente | Aceito ou rejeitado, e por quê |
+|---|---|---|
