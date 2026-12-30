@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 4/12 completed
+**SIs:** 5/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -43,9 +43,10 @@
   - `ports.TicketSource` ainda não tem quem o use; entra em uso na SI-02.8.
 
 ### SI-02.5 — Medir o piloto e revisar o plano (parada humana)
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - Medição e revisão 1 escritas em `docs/refactoring-plan.md`. O usuário aprovou a revisão em 2026-12-31.
 
 ### SI-02.6 — Migrar `extraction`
 - **Status:** pending

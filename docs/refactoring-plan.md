@@ -84,11 +84,69 @@ O tempo até o erro deve subir para cerca de 5 s quando os retries passarem para
 
 ## Medição do piloto
 
-Preenchida depois da migração de `classification`.
+Medido em 2026-12-31, sobre o commit `823c251`, com só `classification` migrada. Para repetir, da raiz do repositório e sem gravar em `metrics/results/`:
+
+```bash
+M="$(mktemp -d)"
+git archive 823c251 app metrics | tar -x -C "$M"
+python3 "$M/metrics/coupling.py" "$M/app/helpdesk" --name piloto
+cat "$M/metrics/results/piloto.csv"
+```
+
+Cada célula traz o valor antes → depois.
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `config` | 6 → 5 | 0 → 0 | 0,00 → 0,00 | 0,00 → 0,00 | 1,00 → 1,00 | sim → sim |
+| `schemas` | 5 → 4 | 0 → 0 | 0,00 → 0,00 | 0,00 → 0,00 | 1,00 → 1,00 | sim → sim |
+| `llm` | 4 → 3 | 1 → 1 | 0,20 → 0,25 | 0,00 → 0,00 | 0,80 → 0,75 | sim → sim |
+| `classification` | 1 → 1 | 3 → 1 | 0,75 → 0,50 | 0,00 → 0,00 | 0,25 → 0,50 | não → não, no limite |
+| `ports` | novo → 2 | novo → 0 | novo → 0,00 | novo → 1,00 | novo → 0,00 | não |
+| `gateway` | novo → 1 | novo → 1 | novo → 0,50 | novo → 0,00 | novo → 0,50 | não, no limite |
+| `main` | 0 → 0 | 5 → 6 | 1,00 → 1,00 | 0,00 → 0,00 | 0,00 → 0,00 | não → não |
+| `tickets` | 1 → 1 | 1 → 1 | 0,50 → 0,50 | 0,00 → 0,00 | 0,50 → 0,50 | não → não, no limite |
+| `extraction` | 1 → 1 | 3 → 3 | 0,75 → 0,75 | 0,00 → 0,00 | 0,25 → 0,25 | não → não |
+| `suggestion` | 1 → 1 | 3 → 3 | 0,75 → 0,75 | 0,00 → 0,00 | 0,25 → 0,25 | não → não |
+| `report` | 1 → 1 | 4 → 4 | 0,80 → 0,80 | 0,00 → 0,00 | 0,20 → 0,20 | não → não |
+
+**O que a medição mostra**
+- `config` e `schemas` perderam um dependente cada um, e o D não saiu de 1,00. A hipótese se confirmou.
+- `ports` nasceu com D = 0,00, embora tenha dependentes e nenhuma dependência, como `config`. A diferença está em A: ele é abstrato.
+- `classification` subiu de 0,25 para 0,50, como o critério de pronto já previa. Nenhum componente novo entrou na zona de dor.
 
 ## Revisões do plano
 
-Nenhuma até agora.
+### Revisão 1 — dissolver `config` e `schemas` em vez de reduzir Ca
+
+**Data:** 2026-12-31. **Situação:** aprovada pelo responsável em 2026-12-31, antes da migração de `extraction`.
+
+**O que muda.** A estratégia dos dois componentes. A tabela "Componentes-alvo e estratégia" fica como foi escrita, para mostrar o plano original; para estes dois vale o que está aqui.
+
+| Componente | Plano original | Plano revisado |
+|---|---|---|
+| `config` | Reduzir Ca | Dissolver: cada valor vai para quem o usa, e o arquivo deixa de existir |
+| `schemas` | Reduzir Ca | Dissolver: cada classe vai para quem a produz ou recebe, e o arquivo deixa de existir |
+
+**Por quê.** No piloto, o Ca de `config` caiu de 6 para 5 e o de `schemas`, de 5 para 4, e o D dos dois continuou em 1,00. Repetir o movimento não resolveria: com Ce = 0, I = Ce / (Ca + Ce) é 0 para qualquer Ca de 1 em diante, e com A = 0 o D é sempre 1. Um único dependente já basta para manter o componente na zona de dor.
+
+**Para onde vai cada parte**
+
+| Hoje | Destino |
+|---|---|
+| Modelos físicos, URLs dos providers e `MAX_OUTPUT_TOKENS`, em `config` | Já estão em `gateway/config.yaml` |
+| Chaves dos providers, em `config` | Só no ambiente do serviço `gateway` |
+| `TICKETS_FILE`, em `config` | `main`, que entrega o caminho à fonte de tickets |
+| `TICKETS_PER_CALL`, em `config` | `report` |
+| `OrderData`, `ReplySuggestion`, `Topic` e `TopicsReport`, em `schemas` | A feature que produz cada um |
+| `TicketInput` e `PeriodInput`, em `schemas` | `main`, que recebe o pedido HTTP |
+
+**Alternativas descartadas**
+- **Dar uma dependência a `config` ou `schemas`** para subir I. Criaria um import só para mudar o número.
+- **Aceitar os dois como exceção.** São dados estáveis, mas guardam decisões de features diferentes: mudar o formato de uma mexe em um arquivo de que as outras dependem.
+
+**O que não muda.** A ordem, o critério de pronto, a verificação padrão e a estratégia dos demais componentes, que o piloto não contrariou.
+
+**Consequência para a medição.** `config` e `schemas` devem aparecer na zona de dor até o último passo, a remoção. Isso não reprova os passos intermediários.
 
 ## Handoff para o agente de IA
 
