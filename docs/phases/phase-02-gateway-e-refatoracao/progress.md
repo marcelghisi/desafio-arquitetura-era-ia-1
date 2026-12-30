@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 7/12 completed
+**SIs:** 8/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -65,9 +65,13 @@
   - Métrica: `suggestion` em I = 0,50 e D = 0,50; `llm` com um dependente, no limite e fora da zona de dor; `config` e `schemas` com D 1,00.
 
 ### SI-02.8 — Migrar `report` e `tickets`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 16/16 na suíte de caracterização; os 7 unitários continuam passando
+- **Observations:**
+  - Dois lotes, um lote e período vazio: respostas iguais às da v1, byte a byte, com 2, 1 e 0 chamadas `topics` em `claude-fake-large`. Os lotes continuam em sequência.
+  - Anthropic em `error_500`: HTTP 500 em 4,2 s, com 3 chamadas ao provider.
+  - Métrica: `report` e `tickets` em I = 0,50 e D = 0,50; `llm` sem dependentes; `config` e `schemas` com um dependente e D 1,00.
+  - O relatório longo continua terminando em 504 na borda, como na v1; é assunto da fase 03. Não foi medido de novo neste passo.
 
 ### SI-02.9 — Remover `llm`, `config` e `schemas`
 - **Status:** pending

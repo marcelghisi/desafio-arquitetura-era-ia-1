@@ -11,16 +11,3 @@ class TicketInput(BaseModel):
 class PeriodInput(BaseModel):
     start: date
     end: date
-
-
-class Topic(BaseModel):
-    topic: str
-    count: int
-    examples: list[str]
-
-
-class TopicsReport(BaseModel):
-    start: date
-    end: date
-    total_tickets: int
-    topics: list[Topic]
