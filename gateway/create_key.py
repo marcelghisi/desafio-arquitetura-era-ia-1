@@ -1,4 +1,4 @@
-"""Garante no gateway a chave da aplicação, restrita às capacidades do helpdesk e aos seus fallbacks."""
+"""Garante no gateway a chave da aplicação e as duas chaves do roteiro de governança."""
 
 import json
 import os
@@ -44,11 +44,35 @@ def key_exists(key):
         raise
 
 
-def main():
-    key = os.environ["GATEWAY_API_KEY"]
+def ensure_key(name, variable, settings):
+    key = os.environ[variable]
     exists = key_exists(key)
-    call("POST", "/key/update" if exists else "/key/generate", {"key": key, "models": CAPABILITIES + FALLBACKS})
-    print("Chave da aplicação", "atualizada." if exists else "criada.")
+    call("POST", "/key/update" if exists else "/key/generate", {"key": key, **settings})
+    print(f"Chave {name}", "atualizada." if exists else "criada.")
+
+
+def main():
+    ensure_key(
+        "da aplicação",
+        "GATEWAY_API_KEY",
+        {
+            "models": CAPABILITIES + FALLBACKS,
+            "max_budget": 100,
+            "budget_duration": "1mo",
+            "rpm_limit": 600,
+        },
+    )
+    # why: só o gasto da demonstração volta a zero, para o roteiro ser repetível. O da aplicação se acumula.
+    ensure_key(
+        "de demonstração do orçamento",
+        "GATEWAY_BUDGET_DEMO_KEY",
+        {"models": ["ticket-classification"], "max_budget": 0.0001, "spend": 0},
+    )
+    ensure_key(
+        "de demonstração do limite",
+        "GATEWAY_RATE_DEMO_KEY",
+        {"models": ["ticket-classification"], "rpm_limit": 2},
+    )
 
 
 if __name__ == "__main__":
@@ -56,6 +80,6 @@ if __name__ == "__main__":
         main()
     except urllib.error.HTTPError as error:
         # hazard: o corpo do erro pode repetir a chave enviada, então só o status vai para o log.
-        sys.exit(f"O gateway recusou a criação da chave: HTTP {error.code} em {urllib.parse.urlsplit(error.url).path}.")
+        sys.exit(f"O gateway recusou a criação das chaves: HTTP {error.code} em {urllib.parse.urlsplit(error.url).path}.")
     except OSError as error:
         sys.exit(f"Não foi possível falar com o gateway em {os.environ['GATEWAY_URL']}: {error}")

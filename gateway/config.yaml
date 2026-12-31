@@ -1,12 +1,15 @@
 # why: a aplicação pede o nome da capacidade; o modelo físico só aparece neste arquivo.
 # why: cada capacidade tem um -equivalent, no outro provider, e um -weak onde o modelo fraco foi aceito.
 # why: a Anthropic exige max_tokens. O valor é o mesmo da v1.
+# invariant: todo destino declara preço, igual ao da tabela do provider-fake. Sem ele o gasto é zero e o orçamento nunca estoura.
 model_list:
   - model_name: ticket-classification
     litellm_params:
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+      input_cost_per_token: 0.0000025
+      output_cost_per_token: 0.00001
       timeout: 3
 
   - model_name: ticket-classification-equivalent
@@ -14,6 +17,8 @@ model_list:
       model: anthropic/claude-fake-large
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
       max_tokens: 2000
       timeout: 3
 
@@ -22,6 +27,8 @@ model_list:
       model: openai/gpt-fake-mini
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
       timeout: 3
 
   # invariant: sem -weak. O modelo fraco erra o número do pedido, e a extração não tem revisão humana.
@@ -30,6 +37,8 @@ model_list:
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+      input_cost_per_token: 0.0000025
+      output_cost_per_token: 0.00001
       timeout: 3
 
   - model_name: order-extraction-equivalent
@@ -37,6 +46,8 @@ model_list:
       model: anthropic/claude-fake-large
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
       max_tokens: 2000
       timeout: 3
 
@@ -46,6 +57,8 @@ model_list:
       model: anthropic/claude-fake-large
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
       max_tokens: 2000
       timeout: 30
       stream_timeout: 3
@@ -55,6 +68,8 @@ model_list:
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+      input_cost_per_token: 0.0000025
+      output_cost_per_token: 0.00001
       timeout: 30
       stream_timeout: 3
 
@@ -63,6 +78,8 @@ model_list:
       model: anthropic/claude-fake-mini
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.0000008
+      output_cost_per_token: 0.000004
       max_tokens: 2000
       timeout: 30
       stream_timeout: 3
@@ -72,6 +89,8 @@ model_list:
       model: anthropic/claude-fake-large
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.000003
+      output_cost_per_token: 0.000015
       max_tokens: 2000
       timeout: 12
 
@@ -80,6 +99,8 @@ model_list:
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+      input_cost_per_token: 0.0000025
+      output_cost_per_token: 0.00001
       timeout: 12
 
   - model_name: topics-report-weak
@@ -87,6 +108,8 @@ model_list:
       model: anthropic/claude-fake-mini
       api_base: http://provider-fake:8090/anthropic
       api_key: os.environ/FAKE_ANTHROPIC_KEY
+      input_cost_per_token: 0.0000008
+      output_cost_per_token: 0.000004
       max_tokens: 2000
       timeout: 12
 
