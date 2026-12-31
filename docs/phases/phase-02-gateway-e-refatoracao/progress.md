@@ -105,6 +105,8 @@
 
 ### SI-02.12 — Medir e marcar a `v2-decoupled` (parada humana)
 - **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Tests:** 16/16 na suíte, 7 unitários e 37 testes da métrica, no clone limpo do commit `0bdf140`; o candidato `1f7877c` só acrescenta documentação
+- **Observations:**
+  - Medição oficial sobre um checkout do commit candidato `1f7877c`: nenhum componente na zona de dor.
+  - Faltam o commit da medição e a tag `v2-decoupled`, que dependem da aprovação do usuário, e a repetição da medição sobre a tag.
 

@@ -330,7 +330,14 @@ Quem só tem Docker troca a segunda linha por:
 docker run --rm -v "$PWD:/repo" -v "$PWD/../v1:/v1:ro" -w /repo python:3.12-slim python metrics/coupling.py /v1/app/helpdesk --name v1-coupled
 ```
 
-O resultado fica em `metrics/results/`: a tabela em [CSV](metrics/results/v1-coupled.csv) e o [gráfico A × I](metrics/results/v1-coupled.svg). Repetir a medição da mesma tag gera arquivos idênticos. Um aviso no terminal indica import que passa por um `__init__.py` e não foi contado.
+Para a v2, troque `v1-coupled` por `v2-decoupled` e `../v1` por `../v2`. O resultado fica em `metrics/results/`:
+
+| Versão | Tabela | Gráfico A × I | Na zona de dor |
+|---|---|---|---|
+| `v1-coupled` | [CSV](metrics/results/v1-coupled.csv) | [SVG](metrics/results/v1-coupled.svg) | `config`, `llm` e `schemas` |
+| `v2-decoupled` | [CSV](metrics/results/v2-decoupled.csv) | [SVG](metrics/results/v2-decoupled.svg) | nenhum |
+
+A comparação está em [`docs/refactoring-plan.md`](docs/refactoring-plan.md). Repetir a medição da mesma tag gera arquivos idênticos. Um aviso no terminal indica import que passa por um `__init__.py` e não foi contado.
 
 Os testes do script rodam com `python3 -m unittest discover -s metrics/tests`.
 

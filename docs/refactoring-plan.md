@@ -160,6 +160,29 @@ Cada célula traz o valor antes → depois.
 
 **Consequência para a medição.** `config` e `schemas` devem aparecer na zona de dor até o último passo, a remoção. Isso não reprova os passos intermediários.
 
+## Resultado: `v1-coupled` e `v2-decoupled`
+
+Medições oficiais: [v1-coupled.csv](../metrics/results/v1-coupled.csv) e [v2-decoupled.csv](../metrics/results/v2-decoupled.csv), com os gráficos [da v1](../metrics/results/v1-coupled.svg) e [da v2](../metrics/results/v2-decoupled.svg). A segunda foi feita em 2026-12-31, sobre um checkout do commit `1f7877c`.
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `config` | 6 → não existe | 0 → não existe | 0,00 → não existe | 0,00 → não existe | 1,00 → não existe | **sim** → — |
+| `schemas` | 5 → não existe | 0 → não existe | 0,00 → não existe | 0,00 → não existe | 1,00 → não existe | **sim** → — |
+| `llm` | 4 → não existe | 1 → não existe | 0,20 → não existe | 0,00 → não existe | 0,80 → não existe | **sim** → — |
+| `ports` | não existe → 6 | não existe → 0 | não existe → 0,00 | não existe → 1,00 | não existe → 0,00 | — → não |
+| `gateway` | não existe → 1 | não existe → 1 | não existe → 0,50 | não existe → 0,00 | não existe → 0,50 | — → não |
+| `main` | 0 → 0 | 5 → 6 | 1,00 → 1,00 | 0,00 → 0,00 | 0,00 → 0,00 | não → não |
+| `tickets` | 1 → 1 | 1 → 1 | 0,50 → 0,50 | 0,00 → 0,00 | 0,50 → 0,50 | não → não |
+| `classification` | 1 → 1 | 3 → 1 | 0,75 → 0,50 | 0,00 → 0,00 | 0,25 → 0,50 | não → não |
+| `extraction` | 1 → 1 | 3 → 1 | 0,75 → 0,50 | 0,00 → 0,00 | 0,25 → 0,50 | não → não |
+| `suggestion` | 1 → 1 | 3 → 1 | 0,75 → 0,50 | 0,00 → 0,00 | 0,25 → 0,50 | não → não |
+| `report` | 1 → 1 | 4 → 1 | 0,80 → 0,50 | 0,00 → 0,00 | 0,20 → 0,50 | não → não |
+
+- **Zona de dor:** de três componentes para nenhum, sem exceção declarada.
+- **Imports internos:** de 20 para 12. Seis são do `main`, que monta os objetos; os outros seis apontam para `ports`.
+- **D das features:** subiu para 0,50, como o critério de pronto previa. A leitura está no [ADR 0005](adr/0005-ler-a-metrica-sem-declarar-excecoes.md).
+- **Comportamento externo:** a mesma suíte passa em 16 de 16 nas duas versões, sem alteração nos testes. A diferença observada é o tempo até o erro quando o provider falha, registrada acima.
+
 ## Handoff para o agente de IA
 
 A refatoração é feita com o Claude Code, um passo do [plano da fase](phases/phase-02-gateway-e-refatoracao/phase-02-gateway-e-refatoracao.md) por vez.
