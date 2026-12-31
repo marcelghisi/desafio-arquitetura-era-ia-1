@@ -15,6 +15,15 @@ docker compose -f tests/characterization/compose.yaml run --rm characterization 
   sh -c "pip install -q --root-user-action=ignore --disable-pip-version-check -r requirements.txt && pytest -p no:cacheprovider test_classification.py"
 ```
 
+## Testes unitários
+
+Cobrem o que a suíte não alcança pela borda, com um modelo falso no lugar do gateway. Usam o `unittest` dentro da imagem de `app`, sem dependência nova. Rode da raiz do repositório, com o `.env` criado:
+
+```bash
+docker compose build app
+docker compose run --rm --no-deps -v "$PWD/tests/unit:/unit:ro" app python -m unittest discover -s /unit
+```
+
 ## Regras
 
 - `tests/characterization/` é idêntica nas tags `v1-coupled` e `v2-decoupled`. Depois da `v1-coupled`, não altere nada nela até a `v2-decoupled` existir. Se um teste falhar na refatoração, o erro está na aplicação.

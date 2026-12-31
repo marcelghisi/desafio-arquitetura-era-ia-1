@@ -1,0 +1,60 @@
+views {
+  view index {
+    title 'v2: containers'
+    description 'Serviços do compose e chamadas entre eles'
+    include
+      atendimento,
+      helpdesk,
+      helpdesk.edge,
+      helpdesk.app,
+      helpdesk.litellm,
+      helpdesk.keys,
+      helpdesk.db,
+      helpdesk.data,
+      provider,
+      provider.openai,
+      provider.anthropic
+    autoLayout LeftRight
+  }
+
+  view componentes of helpdesk.app {
+    title 'v2: componentes da aplicação'
+    description 'Cada feature pede uma capacidade lógica. O modelo físico só aparece depois do gateway'
+    include
+      helpdesk.app,
+      helpdesk.app.*,
+      helpdesk.edge,
+      helpdesk.data,
+      helpdesk.litellm,
+      provider.openai,
+      provider.anthropic
+    exclude * -> helpdesk.app.ports where kind is imports
+    autoLayout TopBottom
+  }
+
+  view acoplamento {
+    title 'v2: acoplamento entre módulos'
+    description 'Os 12 imports internos. Só main conhece os componentes concretos'
+    include helpdesk.app.*
+    exclude * -> * where kind is calls
+    exclude * -> * where kind is implements
+    autoLayout TopBottom
+  }
+
+  dynamic view provider-fora {
+    title 'v2: OpenAI fora do ar ainda derruba a classificação'
+    description 'Modo error_500. O fallback entre providers entra na fase 03'
+    atendimento -> helpdesk.edge 'POST /tickets/classification'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.classification 'classify(model, ticket_id, text)'
+    helpdesk.app.classification -> helpdesk.app.gateway 'complete(), pela porta LanguageModel'
+    helpdesk.app.gateway -> helpdesk.litellm 'ticket-classification, 1 tentativa'
+    helpdesk.litellm -> provider.openai '3 tentativas em gpt-fake-large'
+    helpdesk.litellm <- provider.openai '500 em todas' {
+      color red
+    }
+    atendimento <- helpdesk.edge '500 em cerca de 5 s' {
+      color red
+    }
+  }
+}

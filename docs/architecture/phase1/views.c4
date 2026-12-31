@@ -1,0 +1,73 @@
+views {
+  view index {
+    title 'v1: containers'
+    description 'Serviços do compose e chamadas entre eles'
+    include
+      atendimento,
+      helpdesk,
+      helpdesk.edge,
+      helpdesk.app,
+      helpdesk.data,
+      provider,
+      provider.openai,
+      provider.anthropic
+    autoLayout LeftRight
+  }
+
+  view componentes of helpdesk.app {
+    title 'v1: componentes da aplicação'
+    description 'Cada feature escolhe o provider e o modelo físico. config e schemas ficam na visão de acoplamento'
+    include
+      helpdesk.app,
+      helpdesk.app.*,
+      helpdesk.app.llm.*,
+      helpdesk.edge,
+      helpdesk.data,
+      provider.openai,
+      provider.anthropic
+    exclude helpdesk.app.config, helpdesk.app.schemas
+    exclude * -> helpdesk.app.llm where kind is imports
+    autoLayout TopBottom
+  }
+
+  view acoplamento {
+    title 'v1: acoplamento entre módulos'
+    description 'Os 20 imports internos medidos em metrics/results/v1-coupled.csv'
+    include helpdesk.app.*
+    exclude * -> * where kind is calls
+    autoLayout TopBottom
+  }
+
+  dynamic view relatorio-504 {
+    title 'v1: relatório do mês termina em 504'
+    description 'Agosto de 2026, medições no README, dor 1'
+    atendimento -> helpdesk.edge 'POST /reports/topics'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.report 'topics(período)'
+    helpdesk.app.report -> helpdesk.app.tickets 'in_period()'
+    helpdesk.app.report -> helpdesk.app.llm.call_anthropic '34 lotes, um depois do outro'
+    helpdesk.app.llm.call_anthropic -> provider.anthropic 'cerca de 10 s por lote'
+    atendimento <- helpdesk.edge '504 em 30 s, com 3 lotes prontos' {
+      color red
+    }
+    helpdesk.app.llm.call_anthropic -> provider.anthropic 'segue chamando até o lote 34' {
+      color red
+    }
+  }
+
+  dynamic view provider-fora {
+    title 'v1: OpenAI fora do ar derruba a classificação'
+    description 'Modo error_500, medições no README, dor 3'
+    atendimento -> helpdesk.edge 'POST /tickets/classification'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.classification 'classify(ticket)'
+    helpdesk.app.classification -> helpdesk.app.llm.call_openai 'gpt-fake-large'
+    helpdesk.app.llm.call_openai -> provider.openai '3 tentativas, mesmo modelo'
+    helpdesk.app.llm.call_openai <- provider.openai '500 em todas' {
+      color red
+    }
+    atendimento <- helpdesk.edge '500, sem tentar a Anthropic' {
+      color red
+    }
+  }
+}

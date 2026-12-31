@@ -1,0 +1,9 @@
+component,ca,ce,i,a,d
+classification,1,1,0.50,0.00,0.50
+extraction,1,1,0.50,0.00,0.50
+gateway,1,1,0.50,0.00,0.50
+main,0,6,1.00,0.00,0.00
+ports,6,0,0.00,1.00,0.00
+report,1,1,0.50,0.00,0.50
+suggestion,1,1,0.50,0.00,0.50
+tickets,1,1,0.50,0.00,0.50
