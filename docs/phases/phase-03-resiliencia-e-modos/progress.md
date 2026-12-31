@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 4/10 completed
+**SIs:** 5/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -50,9 +50,16 @@
   - Zona de dor vazia.
 
 ### SI-03.5 — Entregar o relatório de forma assíncrona
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 33 unitários e 19 de caracterização passando
+- **Observations:**
+  - Mês inteiro no modo normal: 202 em menos de 0,01 s, `done` em 21,5 s, `total_tickets` 5000 e 34 chamadas `topics`. A F1, pedida dez vezes durante o relatório, levou no máximo 1,30 s.
+  - Primário em `error_500`: `done` em 25,1 s, com 68 chamadas no primário e 34 no equivalente. Primário em `timeout`: `done` em 44,3 s, com 34 e 34. Com 17 lotes simultâneos, o cooldown do gateway também não mudou o número de chamadas.
+  - Dois providers em `error_500`: `failed` com motivo em 7,1 s. Em `timeout`: 37,3 s.
+  - Dois large em `timeout`, com o mini de pé, não foi medido nesta fase; na pesquisa terminou em 54,0 s, a 1 s do prazo.
+  - `progress` avança em saltos: os 17 primeiros lotes terminam quase juntos.
+  - Os pedidos ficam na memória até a aplicação reiniciar, sem limpeza; o plano não prevê uma.
+  - Zona de dor vazia. Nenhum 504 da borda.
 
 ### SI-03.6 — Automatizar os cenários de falha em `tests/resilience/`
 - **Status:** pending
