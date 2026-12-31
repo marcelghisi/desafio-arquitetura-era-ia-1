@@ -1,3 +1,4 @@
+from collections.abc import AsyncGenerator
 from datetime import date
 from typing import Protocol
 
@@ -8,6 +9,8 @@ class ModelUnavailable(Exception):
 
 class LanguageModel(Protocol):
     async def complete(self, capability: str, task: str, content: str) -> str: ...
+
+    def stream(self, capability: str, task: str, content: str) -> AsyncGenerator[str, None]: ...
 
 
 class TicketSource(Protocol):

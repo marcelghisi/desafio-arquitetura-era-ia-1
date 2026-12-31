@@ -3,7 +3,7 @@ import os
 from datetime import date
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import classification, extraction, report, suggestion
@@ -12,7 +12,6 @@ from .extraction import OrderData
 from .gateway import Gateway
 from .ports import ModelUnavailable
 from .report import TopicsReport
-from .suggestion import ReplySuggestion
 from .tickets import TicketsFile
 
 logger = logging.getLogger(__name__)
@@ -53,8 +52,10 @@ async def classify_ticket(ticket: TicketInput) -> Classification:
 
 
 @app.post("/tickets/reply-suggestion")
-async def suggest_reply(ticket: TicketInput) -> ReplySuggestion:
-    return await suggestion.suggest(model, ticket.ticket_id, ticket.text)
+async def suggest_reply(ticket: TicketInput) -> StreamingResponse:
+    events = await suggestion.suggest(model, ticket.ticket_id, ticket.text)
+    # why: sem este cabeçalho a borda acumula os trechos e os entrega de uma vez
+    return StreamingResponse(events, media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
 
 
 @app.post("/tickets/extraction")

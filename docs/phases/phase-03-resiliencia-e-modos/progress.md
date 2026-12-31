@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 3/10 completed
+**SIs:** 4/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -38,9 +38,16 @@
   - Uma resposta do modelo que não seja JSON continua virando 500 na F1 e na F4, como na v1. O catálogo de erros do plano não prevê esse caso.
 
 ### SI-03.4 — Entregar a sugestão em streaming
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 25 unitários e 16 de caracterização passando
+- **Observations:**
+  - Primeiro trecho em 0,82 a 0,84 s pela borda. O teste de caracterização exige até 1,5 s e antes da metade do tempo total, e compara o texto completo com o esperado da v1, sem mudar o arquivo de `expected/`.
+  - Primário em `midstream_error`: 150 trechos e um único evento `error`, sem `end`. Não houve troca de modelo depois do primeiro trecho.
+  - Os dois providers fora: 503 antes de qualquer trecho, em 7,2 s com `error_500`, 9,1 s com `timeout` e 14,9 s com `error_429`. Nenhum 504 da borda.
+  - Gateway derrubado no meio da geração: o cliente também recebe o evento `error`.
+  - Quando o cliente desiste, a chamada no provider termina junto (0,9 s em vez de cerca de 16 s), sem gerar o resto do texto.
+  - Os prazos de 20 s, até o primeiro trecho e em silêncio, foram provados só em teste unitário, com o tempo reduzido. Nenhum cenário do provider simulado chega a eles.
+  - Zona de dor vazia.
 
 ### SI-03.5 — Entregar o relatório de forma assíncrona
 - **Status:** pending
