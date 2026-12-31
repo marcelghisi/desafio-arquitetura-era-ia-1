@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 6/10 completed
+**SIs:** 7/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -73,9 +73,14 @@
   - Verificado só em macOS, com Docker Desktop.
 
 ### SI-03.7 — Medir a `main`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 37 do script de métrica passando
+- **Observations:**
+  - Candidato medido: `36a22b0`, em um checkout isolado com `git worktree`. `app/helpdesk/` não pode mudar depois dele; se mudar, a medição é refeita.
+  - Zona de dor vazia. O script e os testes dele não mudaram desde a `v2-decoupled`.
+  - As medições de `v1-coupled` e `v2-decoupled`, refeitas a partir das tags, são idênticas às versionadas, CSV e gráfico.
+  - Diferença para a `v2-decoupled`: `ports` passou de A = 1,00 e D = 0,00 para A = 0,67 e D = 0,33, porque ganhou a exceção `ModelUnavailable`, que é concreta, e `main` passou a importá-lo. Os demais não mudaram.
+  - `classification`, `extraction`, `gateway`, `report`, `suggestion` e `tickets` continuam no limite, com I = 0,50 e D = 0,50: um segundo importador de qualquer um deles o põe na zona de dor.
 
 ### SI-03.8 — Registrar as decisões da fase em ADRs
 - **Status:** pending
