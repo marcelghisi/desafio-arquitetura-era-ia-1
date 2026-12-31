@@ -115,6 +115,7 @@ O preço por token foi declarado na configuração, a partir da tabela do `provi
 **Recommendation:** Option A — é a que cabe em 15 s com três destinos. O retry continua em um só lugar, como na TD-04 da fase 02, que recebe uma revisão do número de 2 para 1. A chave da aplicação precisa listar também os destinos de fallback; sem isso, o gateway os pula, e só o log avisa.
 
 **Decision:** A — Tudo no gateway, com 1 retry
+**Libraries:** litellm
 
 ---
 
@@ -152,6 +153,7 @@ O preço por token foi declarado na configuração, a partir da tabela do `provi
 **Recommendation:** Option A — só ela garante ao mesmo tempo o fallback e o limite. O caso normal cabe com folga nos 3 s por tentativa: o large leva até 1,23 s na F1 e na F4. Quando o prazo da aplicação vence, a resposta é 503 com o motivo.
 
 **Decision:** A — Limite por tentativa no gateway e prazo total na aplicação
+**Libraries:** litellm, openai
 
 ---
 
@@ -259,6 +261,7 @@ O preço por token foi declarado na configuração, a partir da tabela do `provi
 **Recommendation:** Option A — cumpre o prazo com o primário fora do ar e mantém um teto de carga. O protocolo de `ports` passa a ser assíncrono, porque só assim o prazo interrompe as chamadas da aplicação. Desistir não cancela o que já está no provider: até 17 chamadas em andamento ainda são cobradas, o que o ADR deve dizer.
 
 **Decision:** A — No processo da aplicação, 17 lotes simultâneos e prazo de 55 s
+**Libraries:** openai
 
 ---
 
@@ -290,6 +293,7 @@ O preço por token foi declarado na configuração, a partir da tabela do `provi
 **Recommendation:** Option A — deixa cada falha no lugar em que o HTTP consegue expressá-la. A espera cabe nos 30 s da borda, com o prazo de 20 s da TD-02. O texto já recebido permanece na tela, e o evento usa o formato do enunciado, com `ticket_id` e `message`, sem repassar a mensagem interna do gateway.
 
 **Decision:** A — 503 antes do primeiro trecho, evento `error` depois
+**Libraries:** openai
 
 ---
 
@@ -321,6 +325,11 @@ O preço por token foi declarado na configuração, a partir da tabela do `provi
 **Recommendation:** Option A — é a única que limita o gasto real com o mesmo mecanismo da demonstração. Valores propostos: orçamento de US$ 0,0001 e limite de 2 por minuto nas chaves de demonstração, já testados. Na da aplicação, o teto da TD-09 e 600 requisições por minuto, bem acima das 34 a 68 chamadas de um relatório. No roteiro, o gasto é zerado com `spend: 0`, porque apagar e recriar a chave não funciona. Quem repetir o limite precisa esperar cerca de 1 minuto.
 
 **Decision:** A — Limites na chave da aplicação e duas chaves de demonstração
+**Libraries:** litellm
+
+**Revisions:**
+- 2026-12-31 — Quando o gateway recusa a chave da aplicação, por orçamento ou por limite de requisições, a F1, a F2 e a F4 respondem 503 com motivo genérico, e a F3 termina em estado de falha com o motivo equivalente. A causa exata vai só para o log. Rationale: quem usa o helpdesk não tem como agir sobre o orçamento; quem opera encontra a causa no log.
+- 2026-12-31 — O gateway declara o preço por token de cada modelo simulado, com os valores da tabela do `provider-fake`, os mesmos dos testes da pesquisa. Rationale: sem preço o gasto fica em zero e nada é recusado; outra tabela obrigaria a recalcular os US$ 0,0001 e os US$ 100.
 
 ---
 
