@@ -82,8 +82,17 @@ A métrica intermediária fica só nas tabelas deste plano. `metrics/results/` g
 | 2026-12-31 | `extraction` | 16/16 | sim | `config` (D 1,00), `llm` (D 0,67), `schemas` (D 1,00) | `extraction`: `gpt-fake-large`, pelo gateway; as outras, sem mudança | 3 nas quatro, com 500 em 5,1 s na `extraction` | aprovado |
 | 2026-12-31 | `suggestion` | 16/16 | sim | `config` (D 1,00), `schemas` (D 1,00); `llm` no limite, com I e D em 0,50 | `suggestion`: `claude-fake-large`, pelo gateway; as outras, sem mudança | 3 nas quatro, com 500 em 4,4 s na `suggestion` | aprovado |
 | 2026-12-31 | `report` e `tickets` | 16/16 | sim | `config` (D 1,00), `schemas` (D 1,00), com um dependente cada; `llm` sem dependentes | os dois large esperados, todas as features pelo gateway | 3 nas quatro, com 500 em 4,2 a 5,1 s | aprovado |
+| 2026-12-31 | Remoção de `llm`, `config` e `schemas` | 16/16 | sim | nenhum componente | só os large, nas quatro, pelo gateway | 3 nas quatro, com 500 em 4,5 a 5,1 s | aprovado |
 
-O tempo até o erro deve subir para cerca de 5 s quando os retries passarem para o gateway, segundo o protótipo. A resposta continua a mesma; o tempo real entra nesta tabela.
+O tempo até o erro subiu de 1,2 a 1,4 s para 4,2 a 5,2 s, porque os retries passaram para o gateway. A resposta e o número de tentativas não mudaram.
+
+**Critério de pronto, conferido em 2026-12-31**
+
+| Critério | Resultado |
+|---|---|
+| Nenhum componente na zona de dor | atendido: `ports` com A = 1,00 e D = 0,00; `main` com D = 0,00; os outros seis no limite, com I = 0,50 e D = 0,50 |
+| Só `main` importa `gateway` | atendido; ele também é o único que importa as features e `tickets` |
+| Verificação padrão aprovada nas quatro features | atendido, na linha acima |
 
 ## Medição do piloto
 
@@ -170,3 +179,4 @@ A refatoração é feita com o Claude Code, um passo do [plano da fase](phases/p
 | `extraction` | Passo SI-02.6: levar a F4 para a mesma forma do piloto | Aceito. Suíte em 16/16, modelo large e 3 tentativas. No `TK-00002`, com nota fiscal e pedido no mesmo texto, devolve o pedido `#605065`. A zona de dor segue como a revisão 1 previu |
 | `suggestion` | Passo SI-02.7: levar a F2 para a mesma forma, trocando o formato da Anthropic pelo da OpenAI | Aceito. Texto completo e igual ao da v1, suíte em 16/16, modelo large e 3 tentativas. O `llm` saiu da zona de dor só porque restou um dependente, não porque melhorou; continua marcado para eliminação |
 | `report` e `tickets` | Passo SI-02.8: fazer a F3 receber duas portas, o modelo e a fonte de tickets, sem mudar os lotes em sequência | Aceito. Três relatórios iguais aos da v1, suíte em 16/16, modelo large e 3 tentativas. `report` não importa mais `tickets`. Com um único dependente, `config` e `schemas` continuam com D 1,00, o que confirma a revisão 1 |
+| Remoção de `llm`, `config` e `schemas` | Passo SI-02.9: apagar o caminho da v1 e tirar da aplicação as chaves dos providers, conforme a revisão 1 | Aceito. Zona de dor vazia, suíte em 16/16, modelo large e 3 tentativas. O ambiente de `app` tem só o endereço e a chave do gateway |

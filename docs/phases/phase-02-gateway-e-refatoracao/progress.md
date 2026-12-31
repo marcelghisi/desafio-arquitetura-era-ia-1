@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 8/12 completed
+**SIs:** 9/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -74,9 +74,14 @@
   - O relatório longo continua terminando em 504 na borda, como na v1; é assunto da fase 03. Não foi medido de novo neste passo.
 
 ### SI-02.9 — Remover `llm`, `config` e `schemas`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 16/16 na suíte de caracterização e 7 unitários, sem alteração
+- **Observations:**
+  - Nenhum componente na zona de dor. `ports` com A = 1,00 e D = 0,00; as features, `tickets` e `gateway` em I = 0,50 e D = 0,50, no limite.
+  - Sem o `env_file`, `app` recebe só `GATEWAY_BASE_URL` e `GATEWAY_API_KEY`, no contêiner e em `docker compose config`. O pacote `anthropic` saiu da imagem.
+  - As buscas por modelo físico e por chave de provider em `app/` não retornam nada.
+  - Provider em `error_500`: HTTP 500 em 4,5 a 5,1 s, com 3 chamadas em cada feature.
+  - O diagnóstico do README cita linhas de `llm.py` e `config.py`, que agora só existem na `v1-coupled`. Ajustar na SI-02.11.
 
 ### SI-02.10 — Registrar as decisões em ADRs
 - **Status:** pending

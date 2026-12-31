@@ -9,7 +9,9 @@
 
 Um segundo importador de uma feature, de `tickets` ou de `gateway` põe o componente na zona de dor da métrica. Meça com `metrics/coupling.py`.
 
-Durante a fase 02, as features ainda não migradas continuam em `llm`, `config` e `schemas`, que deixam de existir no fim da migração. A ordem está em `docs/refactoring-plan.md`.
+Os formatos de entrada HTTP ficam em `main`; o formato de saída, na feature que o produz. Não crie módulo compartilhado só de dados ou de configuração: sem dependências e sem abstração, ele nasce na zona de dor (revisão 1 de `docs/refactoring-plan.md`).
+
+O serviço `app` recebe só `GATEWAY_BASE_URL` e `GATEWAY_API_KEY`. Nenhum modelo físico e nenhuma chave de provider entra aqui.
 
 ## Testes
 

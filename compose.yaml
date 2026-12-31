@@ -17,7 +17,6 @@ services:
 
   app:
     build: ./app
-    env_file: .env
     environment:
       GATEWAY_BASE_URL: http://gateway:4000/v1
       GATEWAY_API_KEY: ${GATEWAY_API_KEY:?recrie o .env a partir do .env.example}
