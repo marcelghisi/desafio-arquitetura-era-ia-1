@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 9/12 completed
+**SIs:** 10/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -84,9 +84,12 @@
   - O diagnóstico do README cita linhas de `llm.py` e `config.py`, que agora só existem na `v1-coupled`. Ajustar na SI-02.11.
 
 ### SI-02.10 — Registrar as decisões em ADRs
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests
+- **Observations:**
+  - ADRs 0001 a 0005. Os blocos de evidência foram extraídos dos arquivos e executados; na queda do banco, a medição foi feita com chamadas repetidas.
+  - Sem o `gateway-db`, a chave vale enquanto está em cache (200 até 47 s, 500 aos 57 s). Com o banco de volta, 200 em 17 s, sem reiniciar o gateway. Uma medição de cada.
+  - O gateway encerra se `gateway/config.yaml` sumir durante a subida, o que acontece quando um editor substitui o arquivo. Salve antes de reiniciar.
 
 ### SI-02.11 — Atualizar o README e desenhar a arquitetura da fase 2
 - **Status:** pending
