@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 8/10 completed
+**SIs:** 9/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -94,9 +94,15 @@
   - `app/helpdesk/` não mudou desde o candidato medido, `36a22b0`.
 
 ### SI-03.9 — Concluir o README e desenhar a arquitetura da fase 3
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests (documentação); 33 unitários passando pelo comando do README
+- **Observations:**
+  - As dez seções obrigatórias estão no README. "Como rodar" e "Fluxos" vêm antes do diagnóstico, que é longo e vale só para a `v1-coupled`.
+  - Executados como estão escritos: Fluxos, Tabela de fallback, Troca de modelo, Roteiro de governança e testes unitários. A troca apareceu em `/admin/calls`, o horário de início de `app` não mudou, e a configuração voltou ao large.
+  - Os comandos do diagnóstico da v1 não foram repetidos nesta fase; o texto não mudou. Subida, caracterização e métrica pelo README serão conferidas no clone limpo, na SI-03.10.
+  - `phase3` tem seis visões. `likec4 validate` passa sem avisos, e os 13 imports desenhados são os do código.
+  - A pedido do usuário, o README explica o tradeoff do I = 0,50 e mostra as imagens do C4 e da zona de dor. `phase3/png/` ganhou três cópias em PNG dos gráficos da métrica; se a medição mudar, elas precisam ser exportadas de novo.
+  - O aspecto visual dos PNGs não foi conferido pelo agente: um hook de segredos corrompeu a leitura das imagens. Precisa de um olhar humano.
 
 ### SI-03.10 — Conferir a entrega em um clone limpo (parada humana)
 - **Status:** pending

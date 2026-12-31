@@ -1,0 +1,107 @@
+views {
+  view index {
+    title 'final: containers'
+    description 'Serviços do compose e chamadas entre eles'
+    include
+      atendimento,
+      helpdesk,
+      helpdesk.edge,
+      helpdesk.app,
+      helpdesk.litellm,
+      helpdesk.keys,
+      helpdesk.db,
+      helpdesk.data,
+      provider,
+      provider.openai,
+      provider.anthropic
+    autoLayout LeftRight
+  }
+
+  view componentes of helpdesk.app {
+    title 'final: componentes da aplicação'
+    description 'Cada feature pede uma capacidade lógica. O modelo físico só aparece depois do gateway'
+    include
+      helpdesk.app,
+      helpdesk.app.*,
+      helpdesk.edge,
+      helpdesk.data,
+      helpdesk.litellm,
+      provider.openai,
+      provider.anthropic
+    exclude * -> helpdesk.app.ports where kind is imports
+    autoLayout TopBottom
+  }
+
+  view acoplamento {
+    title 'final: acoplamento entre módulos'
+    description 'Os 13 imports internos. Só main conhece os componentes concretos'
+    include helpdesk.app.*
+    exclude * -> * where kind is calls
+    exclude * -> * where kind is implements
+    autoLayout TopBottom
+  }
+
+  dynamic view provider-fora {
+    title 'final: OpenAI fora do ar, a classificação responde pela Anthropic'
+    description 'Modo error_500. Com o provider travado, é 1 tentativa em vez de 2'
+    atendimento -> helpdesk.edge 'POST /tickets/classification'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.classification 'classify(model, ticket_id, text)'
+    helpdesk.app.classification -> helpdesk.app.gateway 'complete(), pela porta LanguageModel'
+    helpdesk.app.gateway -> helpdesk.litellm 'ticket-classification'
+    helpdesk.litellm -> provider.openai '2 tentativas em gpt-fake-large'
+    helpdesk.litellm <- provider.openai '500 nas duas' {
+      color red
+    }
+    helpdesk.litellm -> provider.anthropic '1 tentativa em claude-fake-large'
+    helpdesk.litellm <- provider.anthropic '200' {
+      color green
+    }
+    atendimento <- helpdesk.edge '200, com a classificação' {
+      color green
+    }
+  }
+
+  dynamic view sugestao-streaming {
+    title 'final: sugestão em streaming, com falha no meio'
+    description 'O 200 só é enviado depois do primeiro trecho. Antes dele, uma falha vira 503'
+    atendimento -> helpdesk.edge 'POST /tickets/reply-suggestion'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.suggestion 'suggest(model, ticket_id, text)'
+    helpdesk.app.suggestion -> helpdesk.app.gateway 'stream(), pela porta LanguageModel'
+    helpdesk.app.gateway -> helpdesk.litellm 'reply-suggestion, stream'
+    helpdesk.litellm -> provider.anthropic 'claude-fake-large, stream'
+    atendimento <- helpdesk.edge '200 e eventos chunk, desde cerca de 1 s' {
+      color green
+    }
+    helpdesk.litellm <- provider.anthropic 'a conexão cai no meio do texto' {
+      color red
+    }
+    atendimento <- helpdesk.edge 'evento error; o texto recebido continua válido' {
+      color red
+    }
+  }
+
+  dynamic view relatorio-assincrono {
+    title 'final: relatório do mês em segundo plano'
+    description '34 lotes, 17 por vez. Termina ou falha com motivo em até 60 s'
+    atendimento -> helpdesk.edge 'POST /reports/topics'
+    helpdesk.edge -> helpdesk.app.main 'encaminha'
+    helpdesk.app.main -> helpdesk.app.report 'request(start, end)'
+    atendimento <- helpdesk.edge '202 com Location, em menos de 1 s' {
+      color green
+    }
+    helpdesk.app.report -> helpdesk.app.tickets 'tickets do período, pela porta TicketSource'
+    helpdesk.app.report -> helpdesk.app.gateway 'complete() por lote, 17 simultâneos'
+    helpdesk.app.gateway -> helpdesk.litellm 'topics-report'
+    helpdesk.litellm -> provider.anthropic 'claude-fake-large'
+    atendimento -> helpdesk.edge 'GET /reports/topics/status/{id}'
+    atendimento <- helpdesk.edge '200 com progress; pronto, 303' {
+      color green
+    }
+    atendimento -> helpdesk.edge 'GET /reports/topics/{id}'
+    atendimento <- helpdesk.edge '200 com o relatório' {
+      color green
+    }
+  }
+}
