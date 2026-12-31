@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 7/10 completed
+**SIs:** 8/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -83,9 +83,15 @@
   - `classification`, `extraction`, `gateway`, `report`, `suggestion` e `tickets` continuam no limite, com I = 0,50 e D = 0,50: um segundo importador de qualquer um deles o põe na zona de dor.
 
 ### SI-03.8 — Registrar as decisões da fase em ADRs
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no tests (documentos); os blocos de evidência dos nove ADRs foram executados como estão escritos, menos a suíte de resiliência do 0008, executada na SI-03.6, e a parada do banco do 0003, medida com um script equivalente
+- **Observations:**
+  - Criados 0006 (corporativa), 0007, 0008 e 0009 (solução). O 0005 (software) foi concluído com a medição da `main`.
+  - Corrigidos nos ADRs da fase 02: retries de 2 para 1, 503 no lugar de 500, porta 4000 publicada em `127.0.0.1`, três chaves no banco e a espera de 16 s do job. A evidência de retries do 0002 saiu, porque agora está no 0008.
+  - O comando de subida sem internet do 0001 passou a tirar também a porta do gateway, que conflitaria com o ambiente principal.
+  - Medido nesta fase: um relatório do mês custa US$ 0,8488 (34 chamadas). Depois de uma falha, ainda chegaram 1 e 2 chamadas ao provider, em duas execuções; o limite de 17 é o número de lotes simultâneos, não um valor observado.
+  - Repetir o roteiro do 0009 em menos de um minuto faz a chave de limite recusar todas as requisições. O ADR avisa.
+  - `app/helpdesk/` não mudou desde o candidato medido, `36a22b0`.
 
 ### SI-03.9 — Concluir o README e desenhar a arquitetura da fase 3
 - **Status:** pending

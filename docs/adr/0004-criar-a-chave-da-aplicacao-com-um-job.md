@@ -16,14 +16,15 @@ O requisito 5 pede que a aplicação use uma chave do próprio gateway, e o ambi
 
 ## Decisão
 
-Criar o serviço `gateway-keys`. Ele espera o gateway ficar saudável, roda [`gateway/create_key.py`](../../gateway/create_key.py) e cria a chave ou, se ela já existe, a atualiza. `app` só sobe depois que ele termina com sucesso.
+Criar o serviço `gateway-keys`. Ele espera o gateway ficar saudável, roda [`gateway/create_key.py`](../../gateway/create_key.py) e cria a chave ou, se ela já existe, a atualiza. Desde a fase 03, faz o mesmo com as duas chaves de demonstração de [0009](0009-limitar-gasto-e-requisicoes-por-chave.md). `app` só sobe depois que ele termina com sucesso.
 
-A chave dá acesso apenas às quatro capacidades de [0002](0002-pedir-uma-capacidade-logica-por-feature.md).
+A chave dá acesso às quatro capacidades de [0002](0002-pedir-uma-capacidade-logica-por-feature.md) e aos destinos de fallback delas, que o gateway só usa se a chave os listar ([0008](0008-trocar-de-provider-e-decidir-o-modelo-fraco-por-feature.md)).
 
 ## Consequências
 
 - **Melhora:** a aplicação não recebe a master key nem as chaves dos providers.
 - **Melhora:** uma falha ao criar a chave interrompe a subida, com o motivo no log do job.
+- **Piora:** a partir da segunda subida, o job espera 16 s antes de zerar o gasto de demonstração, pelo motivo descrito em [0009](0009-limitar-gasto-e-requisicoes-por-chave.md).
 - **Piora:** é mais um serviço no compose, que aparece como `Exited (0)` depois de cumprir o papel.
 - **A vigiar:** mudar `GATEWAY_API_KEY` no `.env` cria uma chave nova, mas não revoga a antiga. Em produção, a troca precisaria apagar a anterior.
 - **A vigiar:** uma capacidade nova precisa entrar em `gateway/config.yaml` e em `create_key.py`. Fora da lista da chave, ela é recusada com 403.
@@ -32,7 +33,7 @@ A chave dá acesso apenas às quatro capacidades de [0002](0002-pedir-uma-capaci
 
 ```bash
 docker compose ps -a gateway-keys
-docker compose logs --no-log-prefix --tail 1 gateway-keys
+docker compose logs --no-log-prefix --tail 3 gateway-keys
 docker compose exec -T app python - <<'PY'
 import json, os, urllib.error, urllib.request
 for path, body in (("chat/completions", {"model": "gpt-fake-large", "messages": []}), ("key/generate", {})):
@@ -45,4 +46,4 @@ for path, body in (("chat/completions", {"model": "gpt-fake-large", "messages": 
 PY
 ```
 
-Resultado em 2026-12-31: `Exited (0)` e `Chave da aplicação atualizada.`; na primeira subida, com o volume vazio, a mensagem é `Chave da aplicação criada.`. Com a chave da aplicação, pedir um modelo físico devolve 403, e tentar criar outra chave, 401.
+Resultado em 2026-12-31: `Exited (0)`, `Chave da aplicação atualizada.` e o mesmo para as duas de demonstração; na primeira subida, com o volume vazio, a mensagem é `Chave da aplicação criada.`. Com a chave da aplicação, pedir um modelo físico devolve 403, e tentar criar outra chave, 401.
