@@ -4,10 +4,26 @@ Solução do desafio "Da integração frágil à arquitetura resiliente", da Ful
 
 ## Diagnóstico da v1
 
-As dores foram reproduzidas na aplicação como recebida, pela borda (`localhost:8000`), com o provider simulado como testemunha (`localhost:8090/admin/calls`). Para repetir, suba o ambiente:
+As dores foram reproduzidas na aplicação como recebida, pela borda (`localhost:8000`), com o provider simulado como testemunha (`localhost:8090/admin/calls`).
+
+> **Os comandos, os resultados e os trechos de código desta seção valem para a tag `v1-coupled`.** Arquivos como `llm.py` e `config.py` não existem mais na versão atual.
+
+Para repetir, pare o ambiente atual, que usa as mesmas portas, e suba a v1 em uma pasta à parte:
 
 ```bash
+docker compose down
+git worktree add ../v1 v1-coupled
+cd ../v1
 cp .env.example .env
+docker compose up -d --build --wait
+```
+
+Ao terminar, volte para a versão atual, a partir de `../v1`:
+
+```bash
+docker compose down
+cd -
+git worktree remove --force ../v1
 docker compose up -d --build --wait
 ```
 
@@ -192,6 +208,62 @@ curl -s -o /dev/null -X POST localhost:8090/admin/reset
 - `app/helpdesk/config.py:10-13`: o nome do modelo físico é uma constante no código, copiado para dentro da imagem.
 - `app/helpdesk/classification.py`, `extraction.py`, `suggestion.py` e `report.py`: cada feature escolhe `call_openai` ou `call_anthropic`. Trocar para um modelo do outro provider exige mudar também o código da feature, não só a constante.
 
+## AI Gateway
+
+A aplicação não conhece provider nem modelo físico. Cada feature pede uma capacidade lógica, e [`gateway/config.yaml`](gateway/config.yaml) decide qual modelo a atende:
+
+| Capacidade | Feature | Modelo físico | Tentativas |
+|---|---|---|---|
+| `ticket-classification` | F1 Classificar | `gpt-fake-large` | 3 |
+| `reply-suggestion` | F2 Sugerir | `claude-fake-large` | 3 |
+| `topics-report` | F3 Relatório | `claude-fake-large` | 3 por lote |
+| `order-extraction` | F4 Extrair | `gpt-fake-large` | 3 |
+
+- **Quem chama o gateway:** só [`app/helpdesk/gateway.py`](app/helpdesk/gateway.py). As features o recebem do `main`, por uma abstração de [`ports.py`](app/helpdesk/ports.py).
+- **Chaves:** as dos providers ficam só no serviço `gateway`. A aplicação usa uma chave do próprio gateway, que só dá acesso a essas quatro capacidades.
+- **Retries:** são 2, feitos só pelo gateway.
+- **Provider fora do ar:** ainda não há fallback entre providers. Depois de 3 tentativas, a feature devolve 500.
+
+As decisões estão nos ADRs [0001](docs/adr/0001-colocar-o-litellm-entre-a-aplicacao-e-os-providers.md) (escolha do gateway), [0002](docs/adr/0002-pedir-uma-capacidade-logica-por-feature.md) (capacidades), [0003](docs/adr/0003-manter-um-banco-para-o-gateway.md) (banco), [0004](docs/adr/0004-criar-a-chave-da-aplicacao-com-um-job.md) (chave) e [0005](docs/adr/0005-ler-a-metrica-sem-declarar-excecoes.md) (métrica). O caminho da refatoração está em [`docs/refactoring-plan.md`](docs/refactoring-plan.md).
+
+### Troca de modelo
+
+Altere só `gateway/config.yaml` e reinicie só o `gateway`. A aplicação não é reconstruída nem reiniciada.
+
+1. Em `gateway/config.yaml`, mude `model` na capacidade desejada. Este comando troca a classificação para o mini:
+
+   ```bash
+   perl -0pi -e 's/(ticket-classification.*?gpt-fake-)large/$1mini/s' gateway/config.yaml
+   ```
+
+2. Salve o arquivo e reinicie o gateway:
+
+   ```bash
+   docker compose restart gateway && docker compose up -d --wait --no-deps gateway
+   ```
+
+3. Faça uma chamada e veja o modelo usado e o horário de início de `app`, que não muda:
+
+   ```bash
+   curl -s -X POST localhost:8000/tickets/classification -H 'Content-Type: application/json' \
+     -d '{"ticket_id": "TK-00042", "text": "Meu pedido #481516 não chegou e já passou do prazo, urgente"}'
+   curl -s -w '\n' 'localhost:8090/admin/calls?last=1'
+   docker inspect -f '{{.State.StartedAt}}' "$(docker compose ps -q app)"
+   ```
+
+4. Para desfazer, volte o valor e reinicie o gateway de novo:
+
+   ```bash
+   perl -0pi -e 's/(ticket-classification.*?gpt-fake-)mini/$1large/s' gateway/config.yaml
+   docker compose restart gateway && docker compose up -d --wait --no-deps gateway
+   ```
+
+Para usar um modelo do outro provider, mude também `api_base` e `api_key`, copiando os de uma capacidade que já usa esse provider. A Anthropic exige ainda `max_tokens`.
+
+### Diagramas
+
+[`docs/architecture/`](docs/architecture) tem um projeto [LikeC4](https://likec4.dev) por fase: `phase1` é a v1 e `phase2`, a versão atrás do gateway. As imagens estão na pasta `png/` de cada um. Para navegar, com o LikeC4 instalado: `likec4 start docs/architecture`.
+
 ## Como rodar
 
 ### Subir o ambiente
@@ -205,6 +277,17 @@ curl -s localhost:8000/health
 ```
 
 O helpdesk responde em `http://localhost:8000`, pela borda, e o provider simulado em `http://localhost:8090`.
+
+| Serviço | Papel |
+|---|---|
+| `edge` | borda, a única entrada do helpdesk |
+| `app` | a aplicação |
+| `gateway` | AI Gateway (LiteLLM), acessível só de dentro do compose |
+| `gateway-db` | banco do gateway, onde fica a chave da aplicação |
+| `gateway-keys` | cria a chave da aplicação e termina; `Exited (0)` é o estado esperado |
+| `provider-fake` | simula a OpenAI e a Anthropic |
+
+**Se você já tinha um `.env` da v1**, recrie-o com `cp .env.example .env`. Sem as variáveis novas, o compose para e pede isso.
 
 ### Testes de caracterização
 
@@ -220,6 +303,15 @@ Quem já tem o [uv](https://docs.astral.sh/uv/) pode rodar a mesma suíte sem co
 
 ```bash
 uv run --no-project --python 3.12 --with-requirements tests/characterization/requirements.txt pytest -p no:cacheprovider tests/characterization
+```
+
+### Testes unitários
+
+Cobrem as respostas inválidas do modelo, que a suíte não alcança pela borda:
+
+```bash
+docker compose build app
+docker compose run --rm --no-deps -v "$PWD/tests/unit:/unit:ro" app python -m unittest discover -s /unit
 ```
 
 ### Métrica de acoplamento

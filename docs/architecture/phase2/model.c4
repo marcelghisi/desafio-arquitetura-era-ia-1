@@ -1,0 +1,150 @@
+specification {
+  element actor {
+    style { shape person }
+  }
+  element system
+  element service
+  element module {
+    style { shape component }
+  }
+  element api {
+    style { color muted }
+  }
+  element datastore {
+    style { shape storage }
+  }
+
+  relationship imports {
+    line solid
+  }
+  relationship calls {
+    line solid
+    color green
+  }
+  relationship implements {
+    line dotted
+    color green
+  }
+  relationship http {
+    line dashed
+    color amber
+  }
+}
+
+model {
+  atendimento = actor 'Atendimento' {
+    description 'Usa as quatro features de IA do helpdesk'
+  }
+
+  helpdesk = system 'Helpdesk' {
+    description 'Fase 02: mesma resposta da v1, com os modelos atrás do AI Gateway'
+
+    edge = service 'edge' {
+      technology 'nginx 1.27'
+      description 'Porta de entrada, localhost:8000. Encerra com 504 após 30 s sem receber bytes'
+    }
+
+    app = service 'app' {
+      technology 'Python 3.12, FastAPI'
+      description 'Processo único e síncrono, porta 8080. Só conhece o endereço e a chave do gateway'
+
+      main = module 'main' {
+        description 'Rotas HTTP e ponto de composição: cria os objetos e os entrega às features'
+      }
+      classification = module 'classification' {
+        description 'F1: categoria e prioridade'
+      }
+      suggestion = module 'suggestion' {
+        description 'F2: sugestão de resposta, sem streaming'
+      }
+      report = module 'report' {
+        description 'F3: tópicos do período, lotes de 150 tickets em série'
+      }
+      extraction = module 'extraction' {
+        description 'F4: número do pedido e produto'
+      }
+      ports = module 'ports' {
+        technology 'typing.Protocol'
+        description 'Só abstrações: LanguageModel e TicketSource'
+        style { color green }
+      }
+      gateway = module 'gateway' {
+        technology 'SDK openai, sem retry'
+        description 'Único componente que chama o AI Gateway'
+      }
+      tickets = module 'tickets' {
+        description 'Filtra os tickets por período'
+      }
+    }
+
+    litellm = service 'gateway' {
+      technology 'LiteLLM v1.108.36'
+      description 'Traduz a capacidade no modelo físico, guarda as chaves dos providers e faz 2 retries'
+      style { color green }
+    }
+
+    keys = service 'gateway-keys' {
+      technology 'Python 3.12, roda uma vez'
+      description 'Cria ou atualiza a chave da aplicação'
+    }
+
+    db = datastore 'gateway-db' {
+      technology 'Postgres 17'
+      description 'Guarda a chave da aplicação'
+    }
+
+    data = datastore 'tickets.jsonl' {
+      technology 'Arquivo montado como somente leitura'
+      description 'Histórico de tickets em /data'
+    }
+  }
+
+  provider = system 'provider-fake' {
+    technology 'FastAPI, porta 8090'
+    description 'Simula os dois providers de LLM e registra tudo em /admin/calls'
+
+    openai = api 'API OpenAI' {
+      technology 'Chat Completions'
+      description 'Atende com gpt-fake-large'
+    }
+    anthropic = api 'API Anthropic' {
+      technology 'Messages'
+      description 'Atende com claude-fake-large'
+    }
+  }
+
+  atendimento -[http]-> helpdesk.edge 'usa'
+  helpdesk.edge -[http]-> helpdesk.app.main 'encaminha'
+
+  // Imports entre os módulos de app/helpdesk
+  helpdesk.app.main -[imports]-> helpdesk.app.classification
+  helpdesk.app.main -[imports]-> helpdesk.app.suggestion
+  helpdesk.app.main -[imports]-> helpdesk.app.report
+  helpdesk.app.main -[imports]-> helpdesk.app.extraction
+  helpdesk.app.main -[imports]-> helpdesk.app.gateway
+  helpdesk.app.main -[imports]-> helpdesk.app.tickets
+
+  helpdesk.app.classification -[imports]-> helpdesk.app.ports
+  helpdesk.app.suggestion -[imports]-> helpdesk.app.ports
+  helpdesk.app.report -[imports]-> helpdesk.app.ports
+  helpdesk.app.extraction -[imports]-> helpdesk.app.ports
+  helpdesk.app.gateway -[imports]-> helpdesk.app.ports
+  helpdesk.app.tickets -[imports]-> helpdesk.app.ports
+
+  // Cada feature pede uma capacidade lógica à abstração
+  helpdesk.app.classification -[calls]-> helpdesk.app.ports 'ticket-classification'
+  helpdesk.app.extraction -[calls]-> helpdesk.app.ports 'order-extraction'
+  helpdesk.app.suggestion -[calls]-> helpdesk.app.ports 'reply-suggestion'
+  helpdesk.app.report -[calls]-> helpdesk.app.ports 'topics-report e tickets do período'
+  helpdesk.app.gateway -[implements]-> helpdesk.app.ports 'implementa LanguageModel'
+  helpdesk.app.tickets -[implements]-> helpdesk.app.ports 'implementa TicketSource'
+
+  helpdesk.app.tickets -> helpdesk.data 'lê'
+  helpdesk.app.gateway -[http]-> helpdesk.litellm 'capacidade lógica, com a chave da aplicação'
+
+  // Só o gateway conhece os modelos físicos
+  helpdesk.litellm -[http]-> provider.openai 'F1 e F4: gpt-fake-large'
+  helpdesk.litellm -[http]-> provider.anthropic 'F2 e F3: claude-fake-large'
+  helpdesk.litellm -> helpdesk.db 'confere a chave'
+  helpdesk.keys -[http]-> helpdesk.litellm 'cria a chave'
+}

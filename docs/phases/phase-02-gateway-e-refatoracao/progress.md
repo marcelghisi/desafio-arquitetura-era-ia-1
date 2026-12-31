@@ -93,8 +93,13 @@
 
 ### SI-02.11 — Atualizar o README e desenhar a arquitetura da fase 2
 - **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Tests:** no tests
+- **Observations:**
+  - README e `docs/architecture/phase2/` escritos. Falta conferir a subida em clone limpo e as instruções para rodar a v1 em pasta à parte: o hook do ambiente bloqueia `git clone`, e a decisão ficou com o usuário.
+  - Em um projeto compose separado, com volumes vazios: subida com código 0 em 20 s, com as imagens já baixadas, e `/health` em 200.
+  - Troca de modelo com os comandos do README: a chamada seguinte foi para `gpt-fake-mini`, e o início de `app` não mudou. A configuração voltou ao large.
+  - Troca para o outro provider: a classificação foi atendida por `claude-fake-large` só com mudança em `gateway/config.yaml`.
+  - `likec4 validate` sem avisos. Os 12 imports da visão de acoplamento são os do código; só o gateway aponta para os providers. O layout dos PNGs não foi conferido visualmente.
 
 ### SI-02.12 — Medir e marcar a `v2-decoupled` (parada humana)
 - **Status:** pending
