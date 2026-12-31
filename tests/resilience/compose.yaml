@@ -1,0 +1,27 @@
+# Complementa o compose principal, para usar a rede e o .env dele:
+#   docker compose -f compose.yaml -f tests/resilience/compose.yaml run --rm resilience
+services:
+  resilience:
+    image: python:3.12-slim
+    working_dir: /suite
+    volumes:
+      - ./tests/resilience:/suite:ro
+    environment:
+      HELPDESK_URL: http://edge
+      GATEWAY_URL: http://gateway:4000
+      PROVIDER_URL: http://provider-fake:8090
+      GATEWAY_BUDGET_DEMO_KEY: ${GATEWAY_BUDGET_DEMO_KEY:?recrie o .env a partir do .env.example}
+      GATEWAY_RATE_DEMO_KEY: ${GATEWAY_RATE_DEMO_KEY:?recrie o .env a partir do .env.example}
+      PYTHONDONTWRITEBYTECODE: "1"
+    # why: o job roda de novo a cada execução e zera o gasto da chave de demonstração do orçamento
+    depends_on:
+      edge:
+        condition: service_started
+      gateway-keys:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - >-
+        pip install --quiet --root-user-action=ignore --disable-pip-version-check -r requirements.txt
+        && exec pytest -p no:cacheprovider

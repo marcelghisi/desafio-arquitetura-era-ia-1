@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 5/10 completed
+**SIs:** 6/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -62,9 +62,15 @@
   - Zona de dor vazia. Nenhum 504 da borda.
 
 ### SI-03.6 — Automatizar os cenários de falha em `tests/resilience/`
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 14 de resiliência, 19 de caracterização e 33 unitários passando
+- **Observations:**
+  - Duas execuções completas em sequência, sem espera manual: 14/14 nas duas, em 3 min 22 s cada. Ao final, todos os modelos em `normal`.
+  - Teste contrário: sem os fallbacks na lista da chave, os três cenários de `error_500` de `test_fallback.py` falharam. A alteração foi desfeita.
+  - **Correção na SI-03.2:** zerar o gasto da chave de demonstração logo depois de usá-la às vezes não funcionava. O gateway grava o gasto no banco a cada 10 a 15 s, e o gasto pendente reaparecia. O job agora espera 16 s antes de zerar, só quando a chave já existe. Uma nova subida do ambiente demora esses 16 s a mais; a primeira, não.
+  - **Desvio do plano:** o comando da suíte é `docker compose -f compose.yaml -f tests/resilience/compose.yaml run --rm resilience`. O compose isolado do plano não alcançaria a porta 4000, publicada só em `127.0.0.1`, a partir de um contêiner no Linux, nem leria o `.env` da raiz.
+  - Dois large em `timeout`, com o mini de pé, foi medido com um lote do relatório e nas outras três features: segue a tabela de fallback. Com o mês inteiro, continua sem medição nesta fase.
+  - Verificado só em macOS, com Docker Desktop.
 
 ### SI-03.7 — Medir a `main`
 - **Status:** pending

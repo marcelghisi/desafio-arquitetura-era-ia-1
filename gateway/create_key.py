@@ -3,6 +3,7 @@
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,6 +19,8 @@ FALLBACKS = [
     "topics-report-equivalent",
     "topics-report-weak",
 ]
+# hazard: o gateway grava o gasto no banco a cada 10 a 15 s. Zerado antes disso, o gasto pendente reaparece.
+SPEND_WRITE_SECONDS = 16
 
 
 def call(method, path, body=None):
@@ -62,16 +65,18 @@ def main():
             "rpm_limit": 600,
         },
     )
-    # why: só o gasto da demonstração volta a zero, para o roteiro ser repetível. O da aplicação se acumula.
-    ensure_key(
-        "de demonstração do orçamento",
-        "GATEWAY_BUDGET_DEMO_KEY",
-        {"models": ["ticket-classification"], "max_budget": 0.0001, "spend": 0},
-    )
     ensure_key(
         "de demonstração do limite",
         "GATEWAY_RATE_DEMO_KEY",
         {"models": ["ticket-classification"], "rpm_limit": 2},
+    )
+    # why: só o gasto da demonstração volta a zero, para o roteiro ser repetível. O da aplicação se acumula.
+    if key_exists(os.environ["GATEWAY_BUDGET_DEMO_KEY"]):
+        time.sleep(SPEND_WRITE_SECONDS)
+    ensure_key(
+        "de demonstração do orçamento",
+        "GATEWAY_BUDGET_DEMO_KEY",
+        {"models": ["ticket-classification"], "max_budget": 0.0001, "spend": 0},
     )
 
 
