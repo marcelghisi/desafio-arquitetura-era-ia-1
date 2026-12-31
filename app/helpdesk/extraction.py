@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 
@@ -7,6 +8,8 @@ from pydantic import BaseModel
 from .ports import LanguageModel
 
 CAPABILITY = "order-extraction"
+# why: o gateway limita cada tentativa, mas não a soma delas; a resposta precisa sair em até 15 s
+DEADLINE_SECONDS = 12
 ORDER_FORMAT = re.compile(r"^#\d{6}$")
 
 
@@ -16,8 +19,10 @@ class OrderData(BaseModel):
     product: str | None
 
 
-def extract(model: LanguageModel, ticket_id: str, text: str) -> OrderData:
-    data = json.loads(model.complete(CAPABILITY, "extract", text))
+async def extract(model: LanguageModel, ticket_id: str, text: str) -> OrderData:
+    async with asyncio.timeout(DEADLINE_SECONDS):
+        answer = await model.complete(CAPABILITY, "extract", text)
+    data = json.loads(answer)
     order_number = data.get("order_number")
     if order_number is not None and not ORDER_FORMAT.match(order_number):
         raise HTTPException(status_code=502, detail="Número de pedido em formato inválido")

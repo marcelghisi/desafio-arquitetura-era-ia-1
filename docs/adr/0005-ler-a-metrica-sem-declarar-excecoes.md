@@ -1,6 +1,6 @@
 # 0005. Ler a métrica de acoplamento sem declarar exceções
 
-- Status: aceita; a medição da `main` entra ao fim da fase 03
+- Status: aceita
 - Data: 2026-12-31
 - Nível: software
 
@@ -39,6 +39,7 @@ O piloto mostrou por que reduzir os dependentes não bastava: com Ce = 0, I é 0
 - **Melhora:** nenhum componente na zona de dor, e as features podem ser testadas com um modelo falso.
 - **O D das features subiu**, de 0,20 e 0,25 para 0,50. Elas trocaram várias dependências concretas por uma abstrata; com menos dependências de saída, I cai e D sobe. Não é piora: o que mudou é de quem elas dependem.
 - **A vigiar:** as quatro features, `tickets` e `gateway` estão no limite, com I = 0,50. Um segundo importador leva I a 0,33 e põe o componente na zona. Por isso só `main` pode importá-los, regra escrita em `app/CLAUDE.md`.
+- **`ports` se afastou da reta na `main`**, de D = 0,00 para 0,33. Ele ganhou `ModelUnavailable`, a exceção com que o `gateway` avisa que não houve resposta, e ela é uma classe concreta. A alternativa seria as features conhecerem os erros do SDK, e isso traria de volta a dependência que a refatoração removeu. O componente continua fora da zona, e a mudança não foi desfeita por causa do número.
 - **A métrica não vê tudo:** ela conta imports, não o que passa por eles. Um nome de modelo físico escrito dentro de uma feature não mudaria nenhum número.
 
 ## Evidência
@@ -52,12 +53,20 @@ python3 "$M/metrics/coupling.py" "$M/app/helpdesk" --name conferencia
 cat "$M/metrics/results/conferencia.csv"
 ```
 
-Resultado em 2026-12-31: `Na zona de dor: nenhum`, com estes valores:
+Resultado em 2026-12-31, na `main`: `Na zona de dor: nenhum`, com estes valores:
 
 | Componente | Ca | Ce | I | A | D |
 |---|---|---|---|---|---|
-| `ports` | 6 | 0 | 0,00 | 1,00 | 0,00 |
-| `main` | 0 | 6 | 1,00 | 0,00 | 0,00 |
+| `ports` | 7 | 0 | 0,00 | 0,67 | 0,33 |
+| `main` | 0 | 7 | 1,00 | 0,00 | 0,00 |
 | `classification`, `extraction`, `suggestion`, `report`, `tickets`, `gateway` | 1 | 1 | 0,50 | 0,00 | 0,50 |
 
-A medição da v1 está em [v1-coupled.csv](../../metrics/results/v1-coupled.csv).
+As três medições:
+
+| Versão | Componentes na zona de dor | Medição |
+|---|---|---|
+| `v1-coupled` | `config`, `schemas` e `llm` | [v1-coupled.csv](../../metrics/results/v1-coupled.csv) |
+| `v2-decoupled` | nenhum | [v2-decoupled.csv](../../metrics/results/v2-decoupled.csv) |
+| `main` | nenhum | [main.csv](../../metrics/results/main.csv) |
+
+Entre a `v2-decoupled` e a `main`, o modo de execução de duas features mudou, e só `ports` e `main` tiveram algum número alterado.

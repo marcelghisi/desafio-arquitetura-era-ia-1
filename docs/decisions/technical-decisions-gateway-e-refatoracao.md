@@ -182,6 +182,9 @@ O context7 não estava disponível. Versões e avisos vêm do GitHub; o comporta
 **Decision:** A — SDK da OpenAI para tudo, com 2 retries só no gateway
 **Libraries:** openai
 
+**Revisions:**
+- 2026-12-31 — A partir da fase 03, o gateway passa de 2 para 1 retry e não repete depois de timeout. Rationale: com até três destinos por capacidade, 2 retries levaram a F1 a 21,1 s com tudo em `error_429`, acima do limite de 15 s (`resiliencia-e-modos/TD-01`).
+
 ---
 
 ## TD-05: Chave da aplicação e banco do gateway

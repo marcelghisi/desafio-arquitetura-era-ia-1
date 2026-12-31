@@ -5,7 +5,8 @@
 - Só `main` importa as features, `tickets` e `gateway`. Ele cria os objetos concretos e os entrega às features.
 - Uma feature recebe o modelo pelo protocolo `LanguageModel`, de `ports`, e pede uma capacidade lógica. O modelo físico fica em `gateway/config.yaml`.
 - Só `gateway` chama o AI Gateway, com `max_retries=0`: os retries são do gateway.
-- `ports` tem só protocolos.
+- `ports` tem os protocolos e `ModelUnavailable`, a única exceção que uma feature vê quando o modelo falha. `gateway` converte nela os erros do SDK, e `main` a transforma em 503.
+- Cada feature declara o próprio prazo total. O limite por tentativa fica em `gateway/config.yaml`.
 
 Um segundo importador de uma feature, de `tickets` ou de `gateway` põe o componente na zona de dor da métrica. Meça com `metrics/coupling.py`.
 

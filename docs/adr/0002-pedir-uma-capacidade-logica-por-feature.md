@@ -20,7 +20,7 @@ As features toleram coisas diferentes. Na comparação de [large-vs-mini.md](../
 
 Uma capacidade por feature, com os mesmos modelos da v1:
 
-| Feature | Capacidade | Modelo físico |
+| Feature | Capacidade | Modelo físico principal |
 |---|---|---|
 | Classificação | `ticket-classification` | `gpt-fake-large` |
 | Extração | `order-extraction` | `gpt-fake-large` |
@@ -30,7 +30,9 @@ Uma capacidade por feature, com os mesmos modelos da v1:
 O que depende do provider fica em `gateway/config.yaml`, junto do modelo:
 
 - **`max_tokens: 2000`** nas duas capacidades da Anthropic, que exige o campo. É o valor da v1.
-- **Retries:** 2, só no gateway. O cliente da aplicação usa `max_retries=0`. Se os dois repetissem, as tentativas se multiplicariam.
+- **Retries:** só no gateway. O cliente da aplicação usa `max_retries=0`. Se os dois repetissem, as tentativas se multiplicariam. Eram 2 na `v2-decoupled`; a fase 03 reduziu para 1, porque passou a haver outros destinos, como explica [0008](0008-trocar-de-provider-e-decidir-o-modelo-fraco-por-feature.md).
+
+Cada capacidade tem ainda destinos de fallback, com os sufixos `-equivalent` e `-weak`. A aplicação nunca os pede: só o gateway os usa.
 
 A aplicação usa o formato Chat Completions nas quatro, e o gateway traduz para o da Anthropic.
 
@@ -38,7 +40,7 @@ A aplicação usa o formato Chat Completions nas quatro, e o gateway traduz para
 
 - **Melhora:** o modelo de uma feature muda sem tocar nas outras nem na aplicação.
 - **Piora:** quatro entradas repetem dois modelos. Uma troca geral mexe em mais de uma linha.
-- **Piora:** com o provider em erro persistente, a resposta 500 chega em 4,2 a 5,2 s, contra 1,2 a 1,4 s na v1. O número de tentativas é o mesmo, 3.
+- **Piora:** com um provider em erro, a resposta demora mais que na v1, porque o gateway repete e troca de destino antes de responder.
 - **A vigiar:** a suíte de caracterização não percebe um mini na classificação nem no relatório. O modelo usado se confere em `/admin/calls`.
 
 ## Evidência
@@ -67,15 +69,4 @@ docker inspect -f '{{.State.StartedAt}}' "$(docker compose ps -q app)"
 
 Resultado em 2026-12-31: a primeira chamada foi para `gpt-fake-large` e a segunda, para `gpt-fake-mini`. O horário de início de `app` ficou igual, ou seja, ele não reiniciou.
 
-**Retries.** Uma requisição com a OpenAI em erro:
-
-```bash
-curl -s -X POST localhost:8090/admin/reset
-curl -s -X POST localhost:8090/admin/failures -H 'Content-Type: application/json' -d '{"provider": "openai", "mode": "error_500"}'
-curl -s -w '\n%{http_code} em %{time_total}s\n' localhost:8000/tickets/classification -H 'Content-Type: application/json' \
-  -d '{"ticket_id": "TK-1", "text": "Fui cobrado duas vezes no cartao"}'
-curl -s 'localhost:8090/admin/calls?last=10'
-curl -s -X POST localhost:8090/admin/reset
-```
-
-Resultado em 2026-12-31: HTTP 500 e exatamente 3 chamadas a `gpt-fake-large`. O mesmo vale para as outras três features, como registra o [plano de refatoração](../refactoring-plan.md).
+O número de tentativas e a troca de provider são demonstrados em [0008](0008-trocar-de-provider-e-decidir-o-modelo-fraco-por-feature.md).
