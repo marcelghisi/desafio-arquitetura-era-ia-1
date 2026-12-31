@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
 **Status:** in_progress
-**SIs:** 10/12 completed
+**SIs:** 11/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -92,10 +92,12 @@
   - O gateway encerra se `gateway/config.yaml` sumir durante a subida, o que acontece quando um editor substitui o arquivo. Salve antes de reiniciar.
 
 ### SI-02.11 — Atualizar o README e desenhar a arquitetura da fase 2
-- **Status:** pending
+- **Status:** completed
 - **Tests:** no tests
 - **Observations:**
-  - README e `docs/architecture/phase2/` escritos. Falta conferir a subida em clone limpo e as instruções para rodar a v1 em pasta à parte: o hook do ambiente bloqueia `git clone`, e a decisão ficou com o usuário.
+  - README e `docs/architecture/phase2/` escritos. O clone foi feito pelo usuário, porque o hook do ambiente bloqueia `git clone` para o agente.
+  - Clone limpo do commit `0bdf140`, sem volumes antigos: `docker compose up -d --build --wait` com código 0 e `/health` com `{"status":"ok"}` logo em seguida. Nele, 16/16 na suíte, 7 unitários e 37 testes da métrica.
+  - Instruções do README para rodar a v1 em pasta à parte e voltar: conferidas nesse clone.
   - Em um projeto compose separado, com volumes vazios: subida com código 0 em 20 s, com as imagens já baixadas, e `/health` em 200.
   - Troca de modelo com os comandos do README: a chamada seguinte foi para `gpt-fake-mini`, e o início de `app` não mudou. A configuração voltou ao large.
   - Troca para o outro provider: a classificação foi atendida por `claude-fake-large` só com mudança em `gateway/config.yaml`.
