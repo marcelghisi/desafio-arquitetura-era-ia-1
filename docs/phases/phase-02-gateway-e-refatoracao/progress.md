@@ -1,7 +1,7 @@
 # phase-02-gateway-e-refatoracao — Progress
 
-**Status:** in_progress
-**SIs:** 11/12 completed
+**Status:** completed
+**SIs:** 12/12 completed
 
 ### SI-02.1 — Escrever o plano de refatoração
 - **Status:** completed
@@ -104,9 +104,10 @@
   - `likec4 validate` sem avisos. Os 12 imports da visão de acoplamento são os do código; só o gateway aponta para os providers. O layout dos PNGs não foi conferido visualmente.
 
 ### SI-02.12 — Medir e marcar a `v2-decoupled` (parada humana)
-- **Status:** pending
+- **Status:** completed
 - **Tests:** 16/16 na suíte, 7 unitários e 37 testes da métrica, no clone limpo do commit `0bdf140`; o candidato `1f7877c` só acrescenta documentação
 - **Observations:**
   - Medição oficial sobre um checkout do commit candidato `1f7877c`: nenhum componente na zona de dor.
-  - Faltam o commit da medição e a tag `v2-decoupled`, que dependem da aprovação do usuário, e a repetição da medição sobre a tag.
+  - Tag anotada `v2-decoupled` criada no commit `bca97e2`, com aprovação do usuário. Só local, sem push.
+  - Medição repetida sobre um checkout da tag: arquivos idênticos. Suíte em 16/16 e 7 unitários no ambiente construído a partir desse commit.
 
