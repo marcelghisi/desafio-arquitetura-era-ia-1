@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
 **Status:** in_progress
-**SIs:** 2/10 completed
+**SIs:** 3/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -26,9 +26,16 @@
   - Um `.env` anterior a este passo precisa das duas variáveis novas. Sem elas, o compose para e pede para recriar o arquivo. Os testes usaram os valores do `.env.example`, exportados no terminal, porque o agente não lê nem altera o `.env`.
 
 ### SI-03.3 — Tornar `ports` assíncrono e dar prazo à classificação e à extração
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** 15 unitários e 16 de caracterização passando
+- **Observations:**
+  - F1 no modo normal: 1,12 a 1,15 s em cinco pedidos pela borda.
+  - Dois providers em `timeout`: 503 em 9,1 s na F1 e 6,1 s na F4. Em `error_500`: 6,5 s e 4,3 s. Nenhum 504 da borda.
+  - Dois providers em `error_429`: a F1 atingiu o prazo e respondeu 503 em 12,0 s, com a mensagem de prazo; a F4 respondeu em 9,9 s. É o único cenário medido que chega ao prazo da aplicação.
+  - Gateway parado: 503 em 0,2 s, e `GET /health` continuou em 200.
+  - Limites da chave da aplicação, que a pesquisa não tinha testado: orçamento esgotado e 1 requisição por minuto, ajustados no gateway só para o teste, viraram 503 genérico. O job `gateway-keys` restaurou os valores.
+  - No log, orçamento aparece com status 422 e limite com 429. Os dois providers em `error_429` também aparecem como 429; para separar esse caso do limite da chave, é preciso olhar `/admin/calls` ou o log do gateway.
+  - Uma resposta do modelo que não seja JSON continua virando 500 na F1 e na F4, como na v1. O catálogo de erros do plano não prevê esse caso.
 
 ### SI-03.4 — Entregar a sugestão em streaming
 - **Status:** pending

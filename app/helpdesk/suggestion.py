@@ -10,6 +10,6 @@ class ReplySuggestion(BaseModel):
     suggestion: str
 
 
-def suggest(model: LanguageModel, ticket_id: str, text: str) -> ReplySuggestion:
-    suggestion = model.complete(CAPABILITY, "suggest", text)
+async def suggest(model: LanguageModel, ticket_id: str, text: str) -> ReplySuggestion:
+    suggestion = await model.complete(CAPABILITY, "suggest", text)
     return ReplySuggestion(ticket_id=ticket_id, suggestion=suggestion)

@@ -2,8 +2,12 @@ from datetime import date
 from typing import Protocol
 
 
+class ModelUnavailable(Exception):
+    """Nenhum modelo permitido para a capacidade respondeu."""
+
+
 class LanguageModel(Protocol):
-    def complete(self, capability: str, task: str, content: str) -> str: ...
+    async def complete(self, capability: str, task: str, content: str) -> str: ...
 
 
 class TicketSource(Protocol):
