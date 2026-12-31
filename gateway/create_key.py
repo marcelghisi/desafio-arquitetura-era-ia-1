@@ -1,4 +1,4 @@
-"""Garante no gateway a chave da aplicação, restrita às capacidades do helpdesk."""
+"""Garante no gateway a chave da aplicação, restrita às capacidades do helpdesk e aos seus fallbacks."""
 
 import json
 import os
@@ -8,6 +8,16 @@ import urllib.parse
 import urllib.request
 
 CAPABILITIES = ["ticket-classification", "order-extraction", "reply-suggestion", "topics-report"]
+# hazard: o gateway pula em silêncio o fallback que a chave não pode usar. A lista acompanha o config.yaml.
+FALLBACKS = [
+    "ticket-classification-equivalent",
+    "ticket-classification-weak",
+    "order-extraction-equivalent",
+    "reply-suggestion-equivalent",
+    "reply-suggestion-weak",
+    "topics-report-equivalent",
+    "topics-report-weak",
+]
 
 
 def call(method, path, body=None):
@@ -37,7 +47,7 @@ def key_exists(key):
 def main():
     key = os.environ["GATEWAY_API_KEY"]
     exists = key_exists(key)
-    call("POST", "/key/update" if exists else "/key/generate", {"key": key, "models": CAPABILITIES})
+    call("POST", "/key/update" if exists else "/key/generate", {"key": key, "models": CAPABILITIES + FALLBACKS})
     print("Chave da aplicação", "atualizada." if exists else "criada.")
 
 
