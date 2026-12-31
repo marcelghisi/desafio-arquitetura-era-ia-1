@@ -1,7 +1,7 @@
 # phase-03-resiliencia-e-modos — Progress
 
-**Status:** in_progress
-**SIs:** 9/10 completed
+**Status:** completed
+**SIs:** 10/10 completed
 
 ### SI-03.1 — Configurar retry, timeout e fallback no gateway
 - **Status:** completed
@@ -105,6 +105,14 @@
   - O aspecto visual dos PNGs não foi conferido pelo agente: um hook de segredos corrompeu a leitura das imagens. Precisa de um olhar humano.
 
 ### SI-03.10 — Conferir a entrega em um clone limpo (parada humana)
-- **Status:** pending
-- **Tests:** —
-- **Observations:** none
+- **Status:** completed
+- **Tests:** no clone limpo do commit `7591eec`: 14 de resiliência, 19 de caracterização, 33 unitários e 37 do script de métrica passando
+- **Observations:**
+  - **Subida:** `cp .env.example .env && docker compose up -d --build --wait`, com volume vazio, terminou com código 0 em 21 s, e `/health` respondeu 200 em seguida. As imagens base já estavam na máquina.
+  - **Diagnóstico e caracterização:** `app/` da `v1-coupled` igual ao do `upstream/main`; `tests/characterization/` igual nas duas tags; suíte original 16/16 em cada tag, em projetos isolados. As quatro dores estão no README, mas os comandos do diagnóstico não foram repetidos nesta fase.
+  - **Métrica:** as três medições, refeitas pelo README, não geraram diferença no git. Zona de dor vazia na versão final. Só `main` importa `gateway`.
+  - **Gateway:** nenhum modelo nem chave de provider em `app/` ou no serviço `app`. A troca de modelo apareceu em `/admin/calls` sem reiniciar `app`. Governança: 200 e três 422; dois 200 e dois 429; 3 chamadas ao provider. Fallback com um provider fora e com os dois large fora conferido pela suíte de resiliência.
+  - **Fluxos, pela borda:** F1 em 1,1 s; F1 com o primário travado em 4,1 s; F2 com o primeiro byte em 0,8 s, de 17,2 s; F3 aceita em menos de 0,01 s e concluída com 5000 tickets. Os dois providers em `error_500`: relatório em `failed` com motivo, dentro dos 60 s que a suíte exige. `midstream_error`: um evento `error`. Nenhum 504 na borda do clone.
+  - **Decisões e README:** nove ADRs, com os três níveis; as dez seções obrigatórias; nenhum link quebrado. `gateway-db` e `gateway-keys` têm ADR.
+  - **Não verificado:** Linux; e o relatório do mês inteiro com os dois large travados.
+  - **Depois do merge:** a `main` (`6c3e18b`) tem o mesmo conteúdo do commit conferido, sem squash; as duas tags estão no histórico e publicadas; a medição de um checkout dela não gerou diferença.
